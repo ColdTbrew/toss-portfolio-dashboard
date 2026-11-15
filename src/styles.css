@@ -173,6 +173,11 @@ table,
   min-height: 32px;
   transition: background 0.15s;
 }
+.report-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
 .button:hover,
 .icon-button:hover {
   background: var(--hover);
