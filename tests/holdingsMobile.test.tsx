@@ -18,7 +18,9 @@ it.each([false, true])(
 				<HoldingsTable state={state} />
 			</MaskProvider>,
 		);
-		const cards = [...container.querySelectorAll("tbody tr")];
+		const cards = [
+			...container.querySelectorAll("tbody tr:not(.holding-group-row)"),
+		];
 		expect(cards).toHaveLength(12);
 		for (const card of cards) {
 			const row = state.holdings.find((holding) =>

@@ -55,16 +55,23 @@ const render = (state: PortfolioState) =>
 
 const rows = () => [
 	...container.querySelectorAll<HTMLElement>(
-		".holdings-panel tbody tr:not(.holding-expand-row)",
+		".holdings-panel tbody tr:not(.holding-expand-row):not(.holding-group-row)",
 	),
 ];
+const rowBySymbol = (symbol: string) =>
+	rows().find(
+		(row) => row.getAttribute("aria-controls") === `holding-expand-${symbol}`,
+	);
 const expand = () =>
 	container.querySelector<HTMLElement>(".holding-expand-row .holding-expand");
 const intradayCalls = () =>
 	request.mock.calls.filter(([url]) => String(url).includes("/api/intraday"));
 
-const toggleRow = async (index = 0, key: "click" | "Enter" | " " = "click") => {
-	const row = rows()[index];
+const toggleRow = async (
+	symbol: string = "FAKEUS",
+	key: "click" | "Enter" | " " = "click",
+) => {
+	const row = rowBySymbol(symbol);
 	await act(async () => {
 		row?.focus();
 		row?.dispatchEvent(
@@ -83,7 +90,7 @@ it("expands the row inline on click and Enter, fetching that symbol's intraday",
 	expect(expand()).toBeNull();
 	expect(container.querySelector("dialog")).toBeNull();
 
-	const row = await toggleRow(0, "click");
+	const row = await toggleRow("FAKEUS", "click");
 	expect(row?.getAttribute("aria-expanded")).toBe("true");
 	expect(expand()?.querySelector(".holding-expand-chart")).toBeTruthy();
 	// The expand chunk is code-split; let the lazy import resolve.
@@ -102,19 +109,19 @@ it("expands the row inline on click and Enter, fetching that symbol's intraday",
 	expect(row?.querySelector(".row-chevron")).toBeTruthy();
 
 	// Toggle closes; no drawer ever appears.
-	await toggleRow(0, "click");
+	await toggleRow("FAKEUS", "click");
 	expect(expand()).toBeNull();
 	expect(row?.getAttribute("aria-expanded")).toBe("false");
 	expect(container.querySelector("dialog")).toBeNull();
 
-	await toggleRow(0, "Enter");
+	await toggleRow("FAKEUS", "Enter");
 	expect(expand()).toBeTruthy();
 	expect(intradayCalls()).toHaveLength(2);
 
 	// Opening another row collapses the first (single accordion).
-	await toggleRow(1, " ");
-	expect(rows()[0]?.getAttribute("aria-expanded")).toBe("false");
-	expect(rows()[1]?.getAttribute("aria-expanded")).toBe("true");
+	await toggleRow("FAKEKR", " ");
+	expect(rowBySymbol("FAKEUS")?.getAttribute("aria-expanded")).toBe("false");
+	expect(rowBySymbol("FAKEKR")?.getAttribute("aria-expanded")).toBe("true");
 	expect(
 		intradayCalls()
 			.map(([url]) => String(url))
@@ -178,18 +185,14 @@ it("shows the day change and, for US rows, the pre-market and after-hours prices
 	const state = buildState(rawFixture(), { now: NOW });
 	root = createRoot(container);
 	await render(state);
-	const usIndex = rows().findIndex((row) =>
-		row.textContent?.includes("FAKEUS"),
-	);
-	const krIndex = usIndex === 0 ? 1 : 0;
-	await toggleRow(krIndex);
+	await toggleRow("FAKEKR");
 	await act(async () => {});
 	const kr = expand()?.textContent ?? "";
 	expect(kr).toContain("당일");
 	expect(kr).not.toContain("프리마켓");
 	expect(kr).not.toContain("애프터마켓");
-	await toggleRow(krIndex);
-	await toggleRow(usIndex);
+	await toggleRow("FAKEKR");
+	await toggleRow("FAKEUS");
 	await act(async () => {});
 	const us = expand()?.textContent ?? "";
 	expect(us).toContain("당일");
