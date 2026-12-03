@@ -114,7 +114,7 @@ export function PnlBarChart({ state }: { state: PortfolioState }) {
 								contentStyle={{
 									background: "var(--surface)",
 									border: "1px solid var(--border)",
-									borderRadius: 12,
+									borderRadius: "var(--radius)",
 									color: "var(--text)",
 								}}
 							/>

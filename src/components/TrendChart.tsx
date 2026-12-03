@@ -19,6 +19,7 @@ import type { TrendPoint } from "../lib/types";
 import { formatAmount } from "./Amount";
 import { useMask } from "./MaskProvider";
 import { pnlClass } from "./SummaryCards";
+import { Segmented } from "./ui/segmented";
 
 export function TrendChart({ points }: { points: TrendPoint[] }) {
 	const { masked } = useMask();
@@ -55,36 +56,23 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
 						)}
 					</h2>
 				</div>
-				<fieldset className="segmented" aria-label="추이 표시 기준">
-					<button
-						type="button"
-						aria-pressed={mode === "rate"}
-						onClick={() => setSelection("rate")}
-					>
-						수익률
-					</button>
-					<button
-						type="button"
-						aria-pressed={mode === "assets"}
-						disabled={masked}
-						onClick={() => setSelection("assets")}
-					>
-						총자산
-					</button>
-				</fieldset>
+				<Segmented
+					label="추이 표시 기준"
+					value={mode}
+					onValueChange={setSelection}
+					options={[
+						{ id: "rate", label: "수익률" },
+						{ id: "assets", label: "총자산", disabled: masked },
+					]}
+				/>
 			</div>
-			<fieldset className="segmented trend-periods" aria-label="추이 기간">
-				{TREND_PERIODS.map((item) => (
-					<button
-						key={item.id}
-						type="button"
-						aria-pressed={period === item.id}
-						onClick={() => setPeriod(item.id)}
-					>
-						{item.label}
-					</button>
-				))}
-			</fieldset>
+			<Segmented
+				label="추이 기간"
+				className="trend-periods"
+				value={period}
+				onValueChange={setPeriod}
+				options={TREND_PERIODS}
+			/>
 			{data.length >= 2 ? (
 				<div className="chart-frame">
 					<ResponsiveContainer width="100%" height="100%">
@@ -125,7 +113,7 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
 								contentStyle={{
 									background: "var(--surface)",
 									border: "1px solid var(--border)",
-									borderRadius: 12,
+									borderRadius: "var(--radius)",
 									color: "var(--text)",
 								}}
 							/>

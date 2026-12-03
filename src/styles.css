@@ -1,5 +1,29 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* shadcn/ui tokens, mapped onto the app's existing variables */
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-muted: var(--hover);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--hover);
+  --color-accent-foreground: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-foreground: #ffffff;
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--focus);
+  --color-profit: var(--profit);
+  --color-loss: var(--loss);
+  --radius-sm: var(--radius-chip);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius-modal);
+}
 
 :root {
   font-family:
@@ -11,6 +35,11 @@
   --muted: #4e5968;
   --chart-grid: #e5e8eb;
   --chart-line: #1b64da;
+  --radius: 16px;
+  --radius-control: calc(var(--radius) - 6px);
+  --radius-chip: calc(var(--radius) - 10px);
+  --radius-modal: calc(var(--radius) + 6px);
+  --radius-pill: 999px;
   --gap: 16px;
   --panel-pad: 16px;
   --chart-height: 220px;
@@ -146,7 +175,7 @@ table,
   color: white;
   display: grid;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   font-size: 22px;
 }
 .read-only {
@@ -154,7 +183,7 @@ table,
   padding: 4px 7px;
   color: var(--muted);
   background: var(--hover);
-  border-radius: 5px;
+  border-radius: var(--radius-chip);
   font-weight: 500;
   font-size: 12px;
   letter-spacing: 0;
@@ -169,7 +198,7 @@ table,
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   padding: 6px 12px;
   font-size: 13px;
   font-weight: 600;
@@ -249,7 +278,7 @@ h1 {
   background: var(--surface);
   border: 1px solid var(--border);
   padding: 4px 8px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
 }
 .live-badge.is-live {
   color: var(--live);
@@ -279,7 +308,7 @@ h1 {
   color: var(--text);
   padding: 2px 6px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-chip);
 }
 .error-banner {
   font-size: 12px;
@@ -287,7 +316,7 @@ h1 {
   padding: 12px 16px;
   background: color-mix(in srgb, var(--warning) 10%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--warning) 25%, var(--border));
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   margin-bottom: 12px;
   overflow-wrap: anywhere;
 }
@@ -295,7 +324,7 @@ h1 {
   display: flex;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   overflow-x: auto;
   margin-bottom: 12px;
   scrollbar-width: thin;
@@ -348,11 +377,7 @@ h1 {
 }
 .summary-card {
   min-width: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
   padding: 12px 16px;
-  box-shadow: var(--shadow);
 }
 .summary-card .eyebrow {
   letter-spacing: 0;
@@ -377,10 +402,6 @@ h1 {
   font-size: 12px;
   margin-top: 4px;
 }
-.primary-card {
-  background: var(--surface);
-  border-color: var(--border);
-}
 .primary-card h2 {
   color: var(--text);
 }
@@ -390,14 +411,14 @@ h1 {
 .charts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  align-items: stretch;
   gap: var(--gap);
   margin-bottom: var(--gap);
 }
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius);
   padding: var(--panel-pad);
   min-width: 0;
   box-shadow: var(--shadow);
@@ -534,7 +555,7 @@ h1 {
   padding: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   color: var(--text);
   font-size: 12px;
 }
@@ -559,7 +580,7 @@ h1 {
   display: inline-flex;
   padding: 3px;
   background: var(--hover);
-  border-radius: 9px;
+  border-radius: var(--radius-pill);
   flex-shrink: 0;
 }
 .segmented button {
@@ -568,7 +589,7 @@ h1 {
   min-height: 32px;
   color: var(--muted);
   background: transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-pill);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -746,7 +767,7 @@ td small {
   max-height: 92dvh;
   border: 1px solid var(--border);
   padding: 24px;
-  border-radius: 20px;
+  border-radius: var(--radius-modal);
   background: var(--surface);
   color: var(--text);
   margin: auto;
@@ -771,7 +792,7 @@ td small {
   justify-content: center;
   min-height: 160px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--bg);
   overflow: hidden;
 }
@@ -906,7 +927,7 @@ td small {
   gap: 8px;
   padding: 6px 10px;
   background: var(--surface-2, rgba(0, 0, 0, 0.04));
-  border-radius: 8px;
+  border-radius: var(--radius-chip);
 }
 .holding-expand-sessions span {
   color: var(--muted);
@@ -979,7 +1000,7 @@ td small {
   color: var(--muted);
   background: transparent;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   cursor: pointer;
   transition: transform 0.15s ease;
 }
@@ -1017,7 +1038,7 @@ td small {
 }
 .analytics-loading {
   background: var(--hover);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 .analytics-note {
   min-height: 36px;
@@ -1047,7 +1068,7 @@ td small {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   line-height: 1.8;
   box-shadow: var(--shadow);
 }
@@ -1092,7 +1113,7 @@ td small {
   position: absolute;
   left: 50%;
   height: 13px;
-  border-radius: 4px;
+  border-radius: var(--radius-chip);
   background: var(--profit);
 }
 .contribution-bar.negative {
@@ -1183,7 +1204,7 @@ td small {
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   text-align: right;
 }
 .rebalance-table input[aria-invalid="true"] {
@@ -1217,7 +1238,7 @@ td small {
 }
 .risk-card {
   background: var(--hover);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   padding: 10px;
 }
 .risk-card .subtle {
@@ -1256,7 +1277,7 @@ td small {
 }
 .correlation-table td {
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-chip);
 }
 
 /* At 1280px: 1232px canvas = 851.2px holdings + 16px gap + 364.8px charts. */
@@ -1265,7 +1286,7 @@ td small {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--gap);
-  align-items: start;
+  align-items: stretch;
   min-width: 0;
 }
 .overview-grid {
@@ -1398,10 +1419,42 @@ td small {
   .overview-charts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .overview-charts > .panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+  .overview-charts .allocation-content,
+  .overview-charts .bar-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .overview-charts .bar-wrap {
+    height: auto;
+  }
 }
 @media (min-width: 1280px) {
   .overview-grid {
     grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  }
+  /* Right-column cards fill the holdings card's height; the bar chart scrolls. */
+  .overview-charts {
+    display: flex;
+    flex-direction: column;
+  }
+  .overview-charts > .panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .overview-charts .pnl-panel {
+    flex: 1 1 auto;
+  }
+  .overview-charts .bar-wrap {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
   }
   .holdings-panel table {
     min-width: 0;
@@ -1465,6 +1518,19 @@ td small {
     display: none;
   }
 }
+@media (min-width: 901px) {
+  .charts-grid > .panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+  .charts-grid .chart-frame {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: var(--chart-height);
+  }
+}
 @media (max-width: 900px) {
   .charts-grid,
   .analytics-grid {
@@ -1514,7 +1580,7 @@ td small {
     min-height: 32px;
     padding: 4px 24px 4px 8px;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-control);
     background: var(--surface);
     color: var(--text);
     font: inherit;
@@ -1796,7 +1862,7 @@ td small {
 .realized-chip {
   display: inline-block;
   padding: 2px 6px;
-  border-radius: 5px;
+  border-radius: var(--radius-chip);
   font-size: 10px;
   font-weight: 500;
   color: var(--market-us);
@@ -1957,7 +2023,7 @@ td small {
   color: var(--muted);
   background: transparent;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 .analytics-tabs [role="tab"].on {
@@ -1968,4 +2034,23 @@ td small {
 }
 .analytics-single {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* Apple-style continuous corners where supported; other browsers keep plain
+   rounded corners (radii are sized to look right either way). */
+@supports (corner-shape: squircle) {
+  * {
+    corner-shape: squircle;
+  }
+  .live-dot,
+  .market-icon,
+  [data-pill],
+  .segmented,
+  .segmented button,
+  .live-badge,
+  .analytics-tabs [role="tab"],
+  .legend-name i,
+  .analytics-legend i {
+    corner-shape: round;
+  }
 }
