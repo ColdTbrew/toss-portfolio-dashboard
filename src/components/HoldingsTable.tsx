@@ -1,10 +1,9 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ratio } from "../lib/compute";
 import { formatMoney, formatPercent } from "../lib/format";
 import type { HoldingRow, PortfolioState, Sparklines } from "../lib/types";
 import { usePollingJson } from "../lib/usePollingJson";
 import { Amount } from "./Amount";
-import { HoldingExpand } from "./HoldingExpand";
 import { Sparkline } from "./Sparkline";
 import { pnlClass } from "./SummaryCards";
 
@@ -29,6 +28,11 @@ const columns: [SortKey, string][] = [
 	["profitLoss", "손익"],
 	["weight", "비중"],
 ];
+
+const loadExpand = () => import("./HoldingExpand");
+const HoldingExpand = lazy(() =>
+	loadExpand().then((m) => ({ default: m.HoldingExpand })),
+);
 
 export function StockLogo({ row }: { row: HoldingRow }) {
 	const imageRef = useRef<HTMLImageElement>(null);
@@ -101,6 +105,11 @@ export function HoldingsTable({ state }: { state: PortfolioState }) {
 	const sparklines = usePollingJson<Sparklines>("/api/sparklines", 900_000);
 	const [market, setMarket] = useState<"ALL" | "KR" | "US">("ALL");
 	const [expanded, setExpanded] = useState<string | null>(null);
+	// Warm the expand chunk after first paint so opening a row is instant.
+	useEffect(() => {
+		const timer = setTimeout(() => void loadExpand(), 1500);
+		return () => clearTimeout(timer);
+	}, []);
 	const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({
 		key: "evalKrw",
 		asc: false,
@@ -372,7 +381,17 @@ export function HoldingsTable({ state }: { state: PortfolioState }) {
 											id={`holding-expand-${row.symbol}`}
 										>
 											<td colSpan={columns.length}>
-												<HoldingExpand row={row} />
+												<Suspense
+													fallback={
+														<div className="holding-expand">
+															<p className="empty-state holding-expand-chart">
+																불러오는 중…
+															</p>
+														</div>
+													}
+												>
+													<HoldingExpand row={row} />
+												</Suspense>
 											</td>
 										</tr>
 									)}

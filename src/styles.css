@@ -967,6 +967,25 @@ td small {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
 }
+.panel-toggle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.panel-toggle[aria-expanded="true"] {
+  transform: rotate(180deg);
+}
+.panel-collapsed .panel-heading {
+  margin-bottom: 0;
+}
 .analytics-controls {
   margin-bottom: 12px;
   min-height: 32px;
@@ -1920,4 +1939,30 @@ td small {
 }
 .realized-expand:hover {
   color: var(--text);
+}
+
+.analytics-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.analytics-tabs [role="tab"] {
+  padding: 6px 10px;
+  font-size: 13px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.analytics-tabs [role="tab"].on {
+  color: var(--text);
+  background: var(--surface);
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+.analytics-single {
+  grid-template-columns: minmax(0, 1fr);
 }
