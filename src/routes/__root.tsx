@@ -29,6 +29,10 @@ const Devtools = import.meta.env.DEV
 
 const themeScript = `(function(){var t;try{t=localStorage.getItem('tpd:theme')}catch(e){}var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)})()`;
 
+// Users who chose to show amounts would otherwise see the masked server HTML
+// until hydration; hide amounts for that moment (removed by MaskProvider).
+const maskScript = `(function(){try{if(localStorage.getItem('tpd:maskAmounts')==='false')document.documentElement.setAttribute('data-mask-pending','')}catch(e){}})()`;
+
 export const Route = createRootRoute({
 	head: () => ({
 		meta: [
@@ -64,6 +68,7 @@ function RootDocument({ children }: { children: ReactNode }) {
 		<html lang="ko" suppressHydrationWarning>
 			<head>
 				<script>{themeScript}</script>
+				<script>{maskScript}</script>
 				<HeadContent />
 			</head>
 			<body>

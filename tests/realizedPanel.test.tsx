@@ -421,3 +421,30 @@ it("serves mock fixtures and removes amounts when the request is masked", async 
 	});
 	expect(fetcher).not.toHaveBeenCalled();
 });
+
+it("keeps the panel (amounts hidden) while the full payload loads after unmasking", async () => {
+	localStorage.setItem("tpd:maskAmounts", "true");
+	let release: (() => void) | undefined;
+	vi.stubGlobal(
+		"fetch",
+		vi.fn(async (url) => {
+			if (String(url).includes("masked=1"))
+				return Response.json(maskRealized(data));
+			await new Promise<void>((resolve) => {
+				release = resolve;
+			});
+			return Response.json(data);
+		}),
+	);
+	await mount();
+	expect(container.querySelector(".realized-total")).not.toBeNull();
+	await act(() =>
+		container.querySelector<HTMLButtonElement>("button")?.click(),
+	);
+	expect(container.querySelector(".realized-total")).not.toBeNull();
+	expect(container.innerHTML).not.toMatch(/\d[\d,]*원|\$[\d,]/);
+	await act(async () => release?.());
+	expect(container.querySelector(".realized-total")?.textContent).toBe(
+		formatKrw(data.totals.day.realizedKrw, true),
+	);
+});
