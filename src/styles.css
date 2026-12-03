@@ -614,6 +614,63 @@ h1 {
   color: var(--text);
   margin-left: 5px;
 }
+.holding-group-row th,
+.holdings-panel tbody tr.holding-group-row > :first-child {
+  position: static;
+  left: auto;
+  z-index: auto;
+  height: auto;
+  padding: 8px 0 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 600;
+  text-align: left;
+  white-space: normal;
+  border-bottom: 1px solid var(--border);
+  cursor: default;
+}
+.holdings-panel tbody + tbody tr.holding-group-row > :first-child {
+  padding-top: 14px;
+  box-shadow: inset 0 1px 0 var(--border);
+}
+.holding-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.holding-group-head strong {
+  font-size: 13px;
+  font-weight: 650;
+}
+.holding-group-head > .count {
+  margin-left: 0;
+  color: var(--muted);
+}
+.holding-group-status {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.holding-group-status[data-status="open"] {
+  color: var(--live);
+}
+.holding-group-metrics {
+  margin-left: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+}
+.holding-group-metrics small {
+  display: inline;
+  margin: 0 4px 0 0;
+  color: var(--muted);
+  font-weight: 500;
+}
+
 .table-scroll {
   overflow: auto;
   margin: 0 calc(-1 * var(--panel-pad));
@@ -660,7 +717,7 @@ tr:last-child td {
   border-bottom: none;
 }
 @media (hover: hover) {
-  tbody tr:not(.holding-row-open):not(.holding-expand-row):hover {
+  tbody tr:not(.holding-row-open):not(.holding-expand-row):not(.holding-group-row):hover {
     background: var(--hover);
   }
 }
@@ -837,7 +894,7 @@ td small {
   margin-top: 10px;
 }
 
-.holdings-panel tbody tr {
+.holdings-panel tbody tr:not(.holding-group-row) {
   cursor: pointer;
 }
 .holdings-panel tbody tr:focus-visible {
@@ -1335,7 +1392,7 @@ td small {
 @media (hover: hover) {
   .holdings-panel
     tbody
-    tr:not(.holding-row-open):not(.holding-expand-row):hover
+    tr:not(.holding-row-open):not(.holding-expand-row):not(.holding-group-row):hover
     > :first-child {
     background: var(--hover);
   }
@@ -1612,6 +1669,27 @@ td small {
   }
   .holdings-panel tbody tr:last-child {
     border-bottom: 0;
+  }
+  .holdings-panel tbody tr.holding-group-row,
+  .holdings-panel tbody tr.holding-group-row:last-child {
+    display: flex;
+    grid-template-columns: none;
+    align-items: baseline;
+    padding: 10px 0 6px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .holdings-panel tbody + tbody tr.holding-group-row {
+    margin-top: 4px;
+  }
+  .holdings-panel tbody tr.holding-group-row > :first-child,
+  .holdings-panel tbody tr.holding-group-row th {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
   }
   .holdings-panel td {
     height: auto;
