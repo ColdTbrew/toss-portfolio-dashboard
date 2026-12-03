@@ -68,22 +68,25 @@ it.each([
 	[[20, 15, 10], "loss"],
 	[[10, 10, 10], "profit"],
 	[[10, 8, 10], "profit"],
-])("uses direction colour for %j without printing candle amounts", (closes, colour) => {
-	container.innerHTML = renderToStaticMarkup(<Sparkline closes={closes} />);
-	const svg = container.querySelector("svg");
-	expect(svg?.classList.contains(colour)).toBe(true);
-	expect(svg?.getAttribute("width")).toBe("72");
-	expect(svg?.getAttribute("height")).toBe("24");
-	expect(svg?.getAttribute("aria-hidden")).toBe("true");
-	expect(container.querySelector("polyline")?.getAttribute("fill")).toBe(
-		"none",
-	);
-	expect(
-		container.querySelector("polyline")?.getAttribute("stroke-width"),
-	).toBe("1.5");
-	expect(container.textContent).toBe("");
-	expect(container.innerHTML).not.toMatch(/NaN|Infinity/);
-});
+])(
+	"uses direction colour for %j without printing candle amounts",
+	(closes, colour) => {
+		container.innerHTML = renderToStaticMarkup(<Sparkline closes={closes} />);
+		const svg = container.querySelector("svg");
+		expect(svg?.classList.contains(colour)).toBe(true);
+		expect(svg?.getAttribute("width")).toBe("72");
+		expect(svg?.getAttribute("height")).toBe("24");
+		expect(svg?.getAttribute("aria-hidden")).toBe("true");
+		expect(container.querySelector("polyline")?.getAttribute("fill")).toBe(
+			"none",
+		);
+		expect(
+			container.querySelector("polyline")?.getAttribute("stroke-width"),
+		).toBe("1.5");
+		expect(container.textContent).toBe("");
+		expect(container.innerHTML).not.toMatch(/NaN|Infinity/);
+	},
+);
 
 it("reserves the same SVG size for missing, single-point and invalid series", () => {
 	for (const closes of [undefined, [], [10], [NaN, Infinity]]) {

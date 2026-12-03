@@ -58,29 +58,24 @@ describe("ledger", () => {
 		);
 		expect(warning).not.toHaveBeenCalled();
 	});
-	it.each([
-		null,
-		"",
-		"not-a-number",
-		"NaN",
-		"Infinity",
-		{},
-		true,
-	])("skips a row with present but invalid stock evaluation (%j)", (stocksEvalKRW) => {
-		const warning = vi.fn();
-		expect(
-			parseTrend(
-				JSON.stringify({
-					...ledgerFixture,
-					totals: { ...ledgerFixture.totals, stocksEvalKRW },
-				}),
-				warning,
-			),
-		).toEqual([]);
-		expect(warning).toHaveBeenCalledExactlyOnceWith(
-			"Ledger: skipped 1 invalid lines",
-		);
-	});
+	it.each([null, "", "not-a-number", "NaN", "Infinity", {}, true])(
+		"skips a row with present but invalid stock evaluation (%j)",
+		(stocksEvalKRW) => {
+			const warning = vi.fn();
+			expect(
+				parseTrend(
+					JSON.stringify({
+						...ledgerFixture,
+						totals: { ...ledgerFixture.totals, stocksEvalKRW },
+					}),
+					warning,
+				),
+			).toEqual([]);
+			expect(warning).toHaveBeenCalledExactlyOnceWith(
+				"Ledger: skipped 1 invalid lines",
+			);
+		},
+	);
 	it("preserves an explicit zero evaluation", () => {
 		expect(
 			parseTrend(

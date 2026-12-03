@@ -59,15 +59,15 @@ it("trims extra names, ignores empty entries, and keeps the defaults and HOST", 
 });
 
 // Documentation-only IPv6 address; no deployment address is used here.
-it.each([
-	"[2001:db8::a]",
-	"2001:db8::a",
-])("accepts bracketed IPv6 headers for HOST=%s", (HOST) => {
-	const allowed = buildHostAllowlist({ HOST });
-	expect(isHostAllowed("[2001:DB8::A]:8790", allowed)).toBe(true);
-	expect(isHostAllowed("[2001:db8::a]", allowed)).toBe(true);
-	expect(isHostAllowed("2001:db8::a", allowed)).toBe(false);
-});
+it.each(["[2001:db8::a]", "2001:db8::a"])(
+	"accepts bracketed IPv6 headers for HOST=%s",
+	(HOST) => {
+		const allowed = buildHostAllowlist({ HOST });
+		expect(isHostAllowed("[2001:DB8::A]:8790", allowed)).toBe(true);
+		expect(isHostAllowed("[2001:db8::a]", allowed)).toBe(true);
+		expect(isHostAllowed("2001:db8::a", allowed)).toBe(false);
+	},
+);
 
 it.each([
 	["2001:db8:0:0:0:0:0:a", "[2001:db8::a]:8790"],
