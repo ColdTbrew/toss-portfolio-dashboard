@@ -35,10 +35,11 @@
   --muted: #4e5968;
   --chart-grid: #e5e8eb;
   --chart-line: #1b64da;
-  --radius: 8px;
-  --radius-control: calc(var(--radius) - 2px);
-  --radius-chip: calc(var(--radius) - 4px);
-  --radius-modal: calc(var(--radius) + 2px);
+  --radius: 16px;
+  --radius-control: calc(var(--radius) - 6px);
+  --radius-chip: calc(var(--radius) - 10px);
+  --radius-modal: calc(var(--radius) + 6px);
+  --radius-pill: 999px;
   --gap: 16px;
   --panel-pad: 16px;
   --chart-height: 220px;
@@ -277,7 +278,7 @@ h1 {
   background: var(--surface);
   border: 1px solid var(--border);
   padding: 4px 8px;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
 }
 .live-badge.is-live {
   color: var(--live);
@@ -315,7 +316,7 @@ h1 {
   padding: 12px 16px;
   background: color-mix(in srgb, var(--warning) 10%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--warning) 25%, var(--border));
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
   margin-bottom: 12px;
   overflow-wrap: anywhere;
 }
@@ -579,7 +580,7 @@ h1 {
   display: inline-flex;
   padding: 3px;
   background: var(--hover);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   flex-shrink: 0;
 }
 .segmented button {
@@ -588,7 +589,7 @@ h1 {
   min-height: 32px;
   color: var(--muted);
   background: transparent;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -791,7 +792,7 @@ td small {
   justify-content: center;
   min-height: 160px;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
   background: var(--bg);
   overflow: hidden;
 }
@@ -926,7 +927,7 @@ td small {
   gap: 8px;
   padding: 6px 10px;
   background: var(--surface-2, rgba(0, 0, 0, 0.04));
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-chip);
 }
 .holding-expand-sessions span {
   color: var(--muted);
@@ -1037,7 +1038,7 @@ td small {
 }
 .analytics-loading {
   background: var(--hover);
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
 }
 .analytics-note {
   min-height: 36px;
@@ -1067,7 +1068,7 @@ td small {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
   line-height: 1.8;
   box-shadow: var(--shadow);
 }
@@ -1237,7 +1238,7 @@ td small {
 }
 .risk-card {
   background: var(--hover);
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
   padding: 10px;
 }
 .risk-card .subtle {
@@ -2022,7 +2023,7 @@ td small {
   color: var(--muted);
   background: transparent;
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 .analytics-tabs [role="tab"].on {
@@ -2033,4 +2034,23 @@ td small {
 }
 .analytics-single {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* Apple-style continuous corners where supported; other browsers keep plain
+   rounded corners (radii are sized to look right either way). */
+@supports (corner-shape: squircle) {
+  * {
+    corner-shape: squircle;
+  }
+  .live-dot,
+  .market-icon,
+  [data-pill],
+  .segmented,
+  .segmented button,
+  .live-badge,
+  .analytics-tabs [role="tab"],
+  .legend-name i,
+  .analytics-legend i {
+    corner-shape: round;
+  }
 }

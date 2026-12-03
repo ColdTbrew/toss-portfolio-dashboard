@@ -26,9 +26,10 @@ export function Segmented<T extends string>({
 }) {
 	return (
 		<fieldset
+			data-pill
 			aria-label={label}
 			className={cn(
-				"m-0 inline-flex min-w-0 shrink-0 rounded-lg border-0 bg-muted p-[3px]",
+				"m-0 inline-flex min-w-0 shrink-0 rounded-full border-0 bg-muted p-[3px]",
 				className,
 			)}
 		>
