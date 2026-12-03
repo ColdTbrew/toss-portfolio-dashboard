@@ -49,30 +49,29 @@ it.each([
 	{ state: "loaded", complete: true, naturalWidth: 24, loaded: true },
 	{ state: "broken", complete: true, naturalWidth: 0, loaded: false },
 	{ state: "pending", complete: false, naturalWidth: 0, loaded: false },
-])("handles an image that is already $state before hydration", async ({
-	complete,
-	naturalWidth,
-	loaded,
-}) => {
-	container.innerHTML = renderToString(<StockLogo row={row} />);
-	const image = container.querySelector("img");
-	if (!image) throw new Error("Missing SSR logo");
-	vi.spyOn(image, "complete", "get").mockReturnValue(complete);
-	vi.spyOn(image, "naturalWidth", "get").mockReturnValue(naturalWidth);
-	if (complete) image.dispatchEvent(new Event(loaded ? "load" : "error"));
-	expect(image.classList.contains("loaded")).toBe(false);
-	expect(container.textContent).toBe("국");
-	const onRecoverableError = vi.fn();
-	await act(() => {
-		root = hydrateRoot(container, <StockLogo row={row} />, {
-			onRecoverableError,
+])(
+	"handles an image that is already $state before hydration",
+	async ({ complete, naturalWidth, loaded }) => {
+		container.innerHTML = renderToString(<StockLogo row={row} />);
+		const image = container.querySelector("img");
+		if (!image) throw new Error("Missing SSR logo");
+		vi.spyOn(image, "complete", "get").mockReturnValue(complete);
+		vi.spyOn(image, "naturalWidth", "get").mockReturnValue(naturalWidth);
+		if (complete) image.dispatchEvent(new Event(loaded ? "load" : "error"));
+		expect(image.classList.contains("loaded")).toBe(false);
+		expect(container.textContent).toBe("국");
+		const onRecoverableError = vi.fn();
+		await act(() => {
+			root = hydrateRoot(container, <StockLogo row={row} />, {
+				onRecoverableError,
+			});
 		});
-	});
-	expect(container.querySelector("img")).toBe(image);
-	expect(image.classList.contains("loaded")).toBe(loaded);
-	expect(container.textContent).toBe(loaded ? "" : "국");
-	expect(onRecoverableError).not.toHaveBeenCalled();
-});
+		expect(container.querySelector("img")).toBe(image);
+		expect(image.classList.contains("loaded")).toBe(loaded);
+		expect(container.textContent).toBe(loaded ? "" : "국");
+		expect(onRecoverableError).not.toHaveBeenCalled();
+	},
+);
 
 it("shows a later load and restores the market fallback on error", async () => {
 	root = createRoot(container);

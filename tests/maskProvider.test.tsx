@@ -10,14 +10,15 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
+function Probe() {
+	return <p>{useMask().masked ? "masked" : "shown"}</p>;
+}
+
 async function probe(stored: string | null) {
 	if (stored !== null) localStorage.setItem("tpd:maskAmounts", stored);
 	document.documentElement.setAttribute("data-mask-pending", "");
 	const container = document.createElement("div");
 	const root = createRoot(container);
-	function Probe() {
-		return <p>{useMask().masked ? "masked" : "shown"}</p>;
-	}
 	await act(() =>
 		root.render(
 			<MaskProvider>

@@ -155,20 +155,23 @@ describe("parseTimedCandles", () => {
 			"2027-01-01T08:59:00Z",
 			"2027-01-01T09:00:00Z",
 		],
-	])("uses the local 04:00 boundary across %s", (_phase, previous, overnight, preMarket) => {
-		const candles = [
-			{ timestamp: previous, close: 10 },
-			{ timestamp: overnight, close: 11 },
-		];
-		expect(parseTimedCandles({ candles }, "US")).toEqual([
-			{ t: previous, close: 10 },
-			{ t: overnight, close: 11 },
-		]);
-		candles.push({ timestamp: preMarket, close: 12 });
-		expect(parseTimedCandles({ candles }, "US")).toEqual([
-			{ t: preMarket, close: 12 },
-		]);
-	});
+	])(
+		"uses the local 04:00 boundary across %s",
+		(_phase, previous, overnight, preMarket) => {
+			const candles = [
+				{ timestamp: previous, close: 10 },
+				{ timestamp: overnight, close: 11 },
+			];
+			expect(parseTimedCandles({ candles }, "US")).toEqual([
+				{ t: previous, close: 10 },
+				{ t: overnight, close: 11 },
+			]);
+			candles.push({ timestamp: preMarket, close: 12 });
+			expect(parseTimedCandles({ candles }, "US")).toEqual([
+				{ t: preMarket, close: 12 },
+			]);
+		},
+	);
 	it("dedupes timestamps and skips junk defensively", () => {
 		expect(
 			parseTimedCandles(
@@ -405,40 +408,37 @@ describe("createIntradayService", () => {
 });
 
 describe("proxy intraday", () => {
-	it.each([
-		404,
-		500,
-		"transport",
-		"json",
-		"redirect",
-	])("getIntraday falls back to an empty payload on %s", async (failure) => {
-		const request = vi.fn<typeof fetch>(async () => {
-			if (failure === "transport") throw new Error("FAKE_PRIVATE_DETAIL");
-			if (failure === "json")
-				return new Response("bad", {
-					headers: { "Content-Type": "application/json" },
+	it.each([404, 500, "transport", "json", "redirect"])(
+		"getIntraday falls back to an empty payload on %s",
+		async (failure) => {
+			const request = vi.fn<typeof fetch>(async () => {
+				if (failure === "transport") throw new Error("FAKE_PRIVATE_DETAIL");
+				if (failure === "json")
+					return new Response("bad", {
+						headers: { "Content-Type": "application/json" },
+					});
+				return new Response(null, {
+					status: failure === "redirect" ? 302 : Number(failure),
 				});
-			return new Response(null, {
-				status: failure === "redirect" ? 302 : Number(failure),
 			});
-		});
-		const proxy = createProxy({
-			upstream: new URL("https://upstream.invalid"),
-			fetch: request,
-		});
-		expect(await proxy.getIntraday("FAKEUS")).toEqual({
-			previousClose: null,
-			points: [],
-		});
-		expect(String(request.mock.calls[0][0])).toBe(
-			"https://upstream.invalid/api/intraday?symbol=FAKEUS",
-		);
-		expect(request.mock.calls[0][1]).toMatchObject({
-			method: "GET",
-			redirect: "error",
-			credentials: "omit",
-		});
-	});
+			const proxy = createProxy({
+				upstream: new URL("https://upstream.invalid"),
+				fetch: request,
+			});
+			expect(await proxy.getIntraday("FAKEUS")).toEqual({
+				previousClose: null,
+				points: [],
+			});
+			expect(String(request.mock.calls[0][0])).toBe(
+				"https://upstream.invalid/api/intraday?symbol=FAKEUS",
+			);
+			expect(request.mock.calls[0][1]).toMatchObject({
+				method: "GET",
+				redirect: "error",
+				credentials: "omit",
+			});
+		},
+	);
 	it("forwards valid upstream payloads and scrubs malformed points", async () => {
 		const proxy = createProxy({
 			upstream: new URL("https://upstream.invalid"),

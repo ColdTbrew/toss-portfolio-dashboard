@@ -106,12 +106,13 @@ describe("snapshot returns and benchmarks", () => {
 		expect(bounded[1].portfolio).toBeCloseTo(0.1);
 		expect(bounded[1]["^KS11"]).toBeCloseTo(-0.25);
 	});
-	it.each([
-		0, 1,
-	])("returns empty comparisons and risk for %i distinct days", (count) => {
-		expect(benchmarkComparison(points.slice(0, count), {}, 90)).toEqual([]);
-		expect(portfolioRisk(points.slice(0, count), 90)).toBeNull();
-	});
+	it.each([0, 1])(
+		"returns empty comparisons and risk for %i distinct days",
+		(count) => {
+			expect(benchmarkComparison(points.slice(0, count), {}, 90)).toEqual([]);
+			expect(portfolioRisk(points.slice(0, count), 90)).toBeNull();
+		},
+	);
 	it("does not fabricate returns from a zero stock base or duplicate days", () => {
 		expect(snapshotReturns([point("2026-01-01", 0, 0), points[1]])).toEqual([
 			{ date: "2026-01-02", index: 1, dailyReturn: null },

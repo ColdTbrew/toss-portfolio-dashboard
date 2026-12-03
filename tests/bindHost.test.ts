@@ -19,29 +19,27 @@ it.each([
 	}
 });
 
-it.each([
-	"127.0.0.1",
-	"192.168.0.10",
-	"10.0.0.10",
-])("accepts an explicit production bind address %s", (HOST) => {
-	expect(() =>
-		validateBindHost({ NODE_ENV: "production", HOST }),
-	).not.toThrow();
-});
+it.each(["127.0.0.1", "192.168.0.10", "10.0.0.10"])(
+	"accepts an explicit production bind address %s",
+	(HOST) => {
+		expect(() =>
+			validateBindHost({ NODE_ENV: "production", HOST }),
+		).not.toThrow();
+	},
+);
 
-it.each([
-	undefined,
-	"development",
-	"test",
-])("leaves non-production mode %s unchanged", (NODE_ENV) => {
-	for (const HOST of [undefined, "", "0.0.0.0", "::", "<tailscale-ip>"]) {
-		for (const TOSS_MOCK of [undefined, "1"]) {
-			expect(() =>
-				validateBindHost({ NODE_ENV, HOST, TOSS_MOCK }),
-			).not.toThrow();
+it.each([undefined, "development", "test"])(
+	"leaves non-production mode %s unchanged",
+	(NODE_ENV) => {
+		for (const HOST of [undefined, "", "0.0.0.0", "::", "<tailscale-ip>"]) {
+			for (const TOSS_MOCK of [undefined, "1"]) {
+				expect(() =>
+					validateBindHost({ NODE_ENV, HOST, TOSS_MOCK }),
+				).not.toThrow();
+			}
 		}
-	}
-});
+	},
+);
 
 it("does not include the configured value in errors", () => {
 	const HOST = "<FAKE_PRIVATE_VALUE>";

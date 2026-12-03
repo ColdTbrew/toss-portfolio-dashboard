@@ -233,24 +233,24 @@ describe.each(widgets)("$name", ({ name, render: widget }) => {
 		}
 	});
 });
-it.each([
-	true,
-	false,
-])("benchmark and risk retain empty frames for zero/one distinct day (masked=%s)", (masked) => {
-	for (const count of [0, 1]) {
-		const sample = points.slice(0, count);
-		expect(
-			render(<BenchmarkChart points={sample} data={data} />, masked),
-		).toContain("기록이 2일 이상 쌓이면 추이가 표시됩니다");
-		const risk = render(
-			<RiskMetrics state={state} points={sample} data={data} />,
-			masked,
-		);
-		expect(risk).toContain("기록이 2일 이상 쌓이면 위험 지표가 표시됩니다");
-		expect(risk).toContain("analytics-content-tall");
-		expect(risk).not.toMatch(amountPattern);
-	}
-});
+it.each([true, false])(
+	"benchmark and risk retain empty frames for zero/one distinct day (masked=%s)",
+	(masked) => {
+		for (const count of [0, 1]) {
+			const sample = points.slice(0, count);
+			expect(
+				render(<BenchmarkChart points={sample} data={data} />, masked),
+			).toContain("기록이 2일 이상 쌓이면 추이가 표시됩니다");
+			const risk = render(
+				<RiskMetrics state={state} points={sample} data={data} />,
+				masked,
+			);
+			expect(risk).toContain("기록이 2일 이상 쌓이면 위험 지표가 표시됩니다");
+			expect(risk).toContain("analytics-content-tall");
+			expect(risk).not.toMatch(amountPattern);
+		}
+	},
+);
 it("exposes amounts only when unmasked, including heatmap hover and tiny tile titles", () => {
 	for (const widget of [widgets[0], widgets[1], widgets[3]]) {
 		expect(render(widget.render(data), false)).toMatch(amountPattern);

@@ -62,15 +62,12 @@ it.each([
 	expect(() => validateTargets(value)).toThrow();
 });
 
-it.each([
-	{},
-	{ targets: {}, extra: true },
-	{ targets: [] },
-	null,
-	[],
-])("rejects invalid payload case %#", (value) => {
-	expect(() => validateTargetPayload(value)).toThrow(targetMessages.payload);
-});
+it.each([{}, { targets: {}, extra: true }, { targets: [] }, null, []])(
+	"rejects invalid payload case %#",
+	(value) => {
+		expect(() => validateTargetPayload(value)).toThrow(targetMessages.payload);
+	},
+);
 
 it("mirrors validation for drafts and treats blank as unassigned rather than zero", () => {
 	expect(parseTargetDraft(JSON.parse('{"__proto__":"5"}')).error).toBe(
@@ -148,17 +145,20 @@ it.each([
 		updatedAt: new Date(NOW).toISOString(),
 		targets: { FAKE: 101 },
 	}),
-])("preserves corrupt files and warns without any contents case %#", async (source) => {
-	const { config, store, warn } = setup();
-	await writeFile(config.targetsPath, source);
-	await expect(store.read()).rejects.toThrow(targetMessages.load);
-	await expect(store.save({ FAKE: 5 })).rejects.toThrow(targetMessages.load);
-	expect(await readFile(config.targetsPath, "utf8")).toBe(source);
-	expect(warn.mock.calls).toEqual(
-		Array(2).fill(["Targets: invalid file; left unchanged"]),
-	);
-	expect(await readdir(directory)).toEqual(["targets.json"]);
-});
+])(
+	"preserves corrupt files and warns without any contents case %#",
+	async (source) => {
+		const { config, store, warn } = setup();
+		await writeFile(config.targetsPath, source);
+		await expect(store.read()).rejects.toThrow(targetMessages.load);
+		await expect(store.save({ FAKE: 5 })).rejects.toThrow(targetMessages.load);
+		expect(await readFile(config.targetsPath, "utf8")).toBe(source);
+		expect(warn.mock.calls).toEqual(
+			Array(2).fill(["Targets: invalid file; left unchanged"]),
+		);
+		expect(await readdir(directory)).toEqual(["targets.json"]);
+	},
+);
 
 it("waits for the file lock and rechecks corruption before replacing anything", async () => {
 	const { config, store } = setup();

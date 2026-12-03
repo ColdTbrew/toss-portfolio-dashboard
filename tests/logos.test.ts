@@ -102,27 +102,25 @@ it("returns safe headers, uses GET without forwarded headers, and caches hits fo
 	expect(fetcher).toHaveBeenCalledTimes(2);
 });
 
-it.each([
-	403,
-	404,
-	500,
-	"error",
-])("negative caches %s for one hour", async (status) => {
-	const fetcher = vi.fn<typeof fetch>(async () => {
-		if (status === "error") throw new Error("FAKE_PRIVATE_DETAIL");
-		return new Response(null, { status: Number(status) });
-	});
-	const { service, advance } = setup(fetcher);
-	const response = await service.respond("FAKEUS");
-	expect(response.status).toBe(404);
-	expect(await response.text()).toBe("");
-	advance(3_600_000 - 1);
-	await service.respond("FAKEUS");
-	expect(fetcher).toHaveBeenCalledTimes(1);
-	advance(1);
-	await service.respond("FAKEUS");
-	expect(fetcher).toHaveBeenCalledTimes(2);
-});
+it.each([403, 404, 500, "error"])(
+	"negative caches %s for one hour",
+	async (status) => {
+		const fetcher = vi.fn<typeof fetch>(async () => {
+			if (status === "error") throw new Error("FAKE_PRIVATE_DETAIL");
+			return new Response(null, { status: Number(status) });
+		});
+		const { service, advance } = setup(fetcher);
+		const response = await service.respond("FAKEUS");
+		expect(response.status).toBe(404);
+		expect(await response.text()).toBe("");
+		advance(3_600_000 - 1);
+		await service.respond("FAKEUS");
+		expect(fetcher).toHaveBeenCalledTimes(1);
+		advance(1);
+		await service.respond("FAKEUS");
+		expect(fetcher).toHaveBeenCalledTimes(2);
+	},
+);
 
 it("deduplicates concurrent normalized symbols and gives each response its own bytes", async () => {
 	const pending = deferred<Response>();
@@ -162,26 +160,21 @@ it("bounds the combined hit/miss cache to 200 entries", async () => {
 	expect(fetcher).toHaveBeenCalledTimes(202);
 });
 
-it.each([
-	"image/png",
-	"image/jpeg",
-	"image/webp",
-	"image/png; charset=binary",
-])("accepts %s up to exactly 256 KB", async (type) => {
-	const { service } = setup(vi.fn(async () => png(256 * 1024, type)));
-	expect((await service.respond("FAKEUS")).status).toBe(200);
-});
+it.each(["image/png", "image/jpeg", "image/webp", "image/png; charset=binary"])(
+	"accepts %s up to exactly 256 KB",
+	async (type) => {
+		const { service } = setup(vi.fn(async () => png(256 * 1024, type)));
+		expect((await service.respond("FAKEUS")).status).toBe(200);
+	},
+);
 
-it.each([
-	"image/svg+xml",
-	"text/html",
-	"application/json",
-	"",
-	"image/gif",
-])("rejects %s", async (type) => {
-	const { service } = setup(vi.fn(async () => png(8, type)));
-	expect((await service.respond("FAKEUS")).status).toBe(404);
-});
+it.each(["image/svg+xml", "text/html", "application/json", "", "image/gif"])(
+	"rejects %s",
+	async (type) => {
+		const { service } = setup(vi.fn(async () => png(8, type)));
+		expect((await service.respond("FAKEUS")).status).toBe(404);
+	},
+);
 
 it("rejects oversized content-length before reading, oversized streamed bodies, and empty images", async () => {
 	const read = vi.fn();
@@ -207,46 +200,46 @@ it("rejects oversized content-length before reading, oversized streamed bodies, 
 	expect(read).not.toHaveBeenCalled();
 });
 
-it.each([
-	false,
-	true,
-])("times out fetching or reading an image after 5 seconds (body: %s)", async (body) => {
-	vi.useFakeTimers();
-	const fetcher = vi.fn<typeof fetch>(
-		(_url, init) =>
-			new Promise((resolve, reject) => {
-				if (body)
-					resolve(
-						new Response(
-							new ReadableStream({
-								start(controller) {
-									init?.signal?.addEventListener(
-										"abort",
-										() => controller.error(new Error("FAKE timeout")),
-										{ once: true },
-									);
-								},
-							}),
-							{ headers: { "Content-Type": "image/png" } },
-						),
-					);
-				else
-					init?.signal?.addEventListener(
-						"abort",
-						() => reject(new Error("FAKE timeout")),
-						{ once: true },
-					);
-			}),
-	);
-	const { service } = setup(fetcher);
-	const response = service.respond("FAKEUS");
-	await vi.advanceTimersByTimeAsync(4999);
-	expect(fetcher.mock.calls[0][1]?.signal?.aborted).toBe(false);
-	await vi.advanceTimersByTimeAsync(1);
-	expect((await response).status).toBe(404);
-	expect(fetcher.mock.calls[0][1]?.signal?.aborted).toBe(true);
-	expect(vi.getTimerCount()).toBe(0);
-});
+it.each([false, true])(
+	"times out fetching or reading an image after 5 seconds (body: %s)",
+	async (body) => {
+		vi.useFakeTimers();
+		const fetcher = vi.fn<typeof fetch>(
+			(_url, init) =>
+				new Promise((resolve, reject) => {
+					if (body)
+						resolve(
+							new Response(
+								new ReadableStream({
+									start(controller) {
+										init?.signal?.addEventListener(
+											"abort",
+											() => controller.error(new Error("FAKE timeout")),
+											{ once: true },
+										);
+									},
+								}),
+								{ headers: { "Content-Type": "image/png" } },
+							),
+						);
+					else
+						init?.signal?.addEventListener(
+							"abort",
+							() => reject(new Error("FAKE timeout")),
+							{ once: true },
+						);
+				}),
+		);
+		const { service } = setup(fetcher);
+		const response = service.respond("FAKEUS");
+		await vi.advanceTimersByTimeAsync(4999);
+		expect(fetcher.mock.calls[0][1]?.signal?.aborted).toBe(false);
+		await vi.advanceTimersByTimeAsync(1);
+		expect((await response).status).toBe(404);
+		expect(fetcher.mock.calls[0][1]?.signal?.aborted).toBe(true);
+		expect(vi.getTimerCount()).toBe(0);
+	},
+);
 
 it("makes distinct deterministic palette-coloured mock icons without network calls", async () => {
 	const fetcher = vi.fn<typeof fetch>(() => {
