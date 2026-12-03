@@ -165,6 +165,17 @@ function Dashboard() {
 						</svg>{" "}
 						금액 가리기
 					</button>
+					{!state.mock && (
+						<a
+							className="button report-link"
+							href="/api/report"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="실시간 데이터로 분석 리포트를 새 탭에 만들어요"
+						>
+							리포트 생성
+						</a>
+					)}
 					<ThemeToggle />
 					<button
 						type="button"

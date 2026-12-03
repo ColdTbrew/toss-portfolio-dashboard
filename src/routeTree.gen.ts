@@ -17,6 +17,7 @@ import { Route as ApiLogoRouteImport } from './routes/api/logo'
 import { Route as ApiMarketRouteImport } from './routes/api/market'
 import { Route as ApiPortfolioRouteImport } from './routes/api/portfolio'
 import { Route as ApiRealizedRouteImport } from './routes/api/realized'
+import { Route as ApiReportRouteImport } from './routes/api/report'
 import { Route as ApiSparklinesRouteImport } from './routes/api/sparklines'
 import { Route as ApiStreamRouteImport } from './routes/api/stream'
 import { Route as ApiTargetsRouteImport } from './routes/api/targets'
@@ -62,6 +63,11 @@ const ApiRealizedRoute = ApiRealizedRouteImport.update({
   path: '/api/realized',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiReportRoute = ApiReportRouteImport.update({
+  id: '/api/report',
+  path: '/api/report',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSparklinesRoute = ApiSparklinesRouteImport.update({
   id: '/api/sparklines',
   path: '/api/sparklines',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/api/market': typeof ApiMarketRoute
   '/api/portfolio': typeof ApiPortfolioRoute
   '/api/realized': typeof ApiRealizedRoute
+  '/api/report': typeof ApiReportRoute
   '/api/sparklines': typeof ApiSparklinesRoute
   '/api/stream': typeof ApiStreamRoute
   '/api/targets': typeof ApiTargetsRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/api/market': typeof ApiMarketRoute
   '/api/portfolio': typeof ApiPortfolioRoute
   '/api/realized': typeof ApiRealizedRoute
+  '/api/report': typeof ApiReportRoute
   '/api/sparklines': typeof ApiSparklinesRoute
   '/api/stream': typeof ApiStreamRoute
   '/api/targets': typeof ApiTargetsRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/api/market': typeof ApiMarketRoute
   '/api/portfolio': typeof ApiPortfolioRoute
   '/api/realized': typeof ApiRealizedRoute
+  '/api/report': typeof ApiReportRoute
   '/api/sparklines': typeof ApiSparklinesRoute
   '/api/stream': typeof ApiStreamRoute
   '/api/targets': typeof ApiTargetsRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/api/market'
     | '/api/portfolio'
     | '/api/realized'
+    | '/api/report'
     | '/api/sparklines'
     | '/api/stream'
     | '/api/targets'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/api/market'
     | '/api/portfolio'
     | '/api/realized'
+    | '/api/report'
     | '/api/sparklines'
     | '/api/stream'
     | '/api/targets'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/api/market'
     | '/api/portfolio'
     | '/api/realized'
+    | '/api/report'
     | '/api/sparklines'
     | '/api/stream'
     | '/api/targets'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   ApiMarketRoute: typeof ApiMarketRoute
   ApiPortfolioRoute: typeof ApiPortfolioRoute
   ApiRealizedRoute: typeof ApiRealizedRoute
+  ApiReportRoute: typeof ApiReportRoute
   ApiSparklinesRoute: typeof ApiSparklinesRoute
   ApiStreamRoute: typeof ApiStreamRoute
   ApiTargetsRoute: typeof ApiTargetsRoute
@@ -244,6 +257,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRealizedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/report': {
+      id: '/api/report'
+      path: '/api/report'
+      fullPath: '/api/report'
+      preLoaderRoute: typeof ApiReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/sparklines': {
       id: '/api/sparklines'
       path: '/api/sparklines'
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMarketRoute: ApiMarketRoute,
   ApiPortfolioRoute: ApiPortfolioRoute,
   ApiRealizedRoute: ApiRealizedRoute,
+  ApiReportRoute: ApiReportRoute,
   ApiSparklinesRoute: ApiSparklinesRoute,
   ApiStreamRoute: ApiStreamRoute,
   ApiTargetsRoute: ApiTargetsRoute,
