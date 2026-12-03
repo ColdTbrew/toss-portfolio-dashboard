@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { AnalyticsData, PortfolioState, TrendPoint } from "../lib/types";
 import { usePollingJson } from "../lib/usePollingJson";
 import { BenchmarkChart } from "./BenchmarkChart";
@@ -9,6 +9,27 @@ import { HoldingsHeatmap } from "./HoldingsHeatmap";
 import { RebalancePanel } from "./RebalancePanel";
 import { RiskMetrics } from "./RiskMetrics";
 
+const TABS = [
+	"contribution",
+	"heatmap",
+	"benchmark",
+	"fx",
+	"risk",
+	"corr",
+	"rebalance",
+] as const;
+const DEFAULT_TAB = "contribution";
+
+function readStoredTab(): string {
+	try {
+		const stored = localStorage.getItem("tpd:analyticsTab");
+		if (stored && (TABS as readonly string[]).includes(stored)) return stored;
+	} catch {
+		/* default open on the first tab */
+	}
+	return DEFAULT_TAB;
+}
+
 export function AnalyticsSection({
 	state,
 	points,
@@ -17,20 +38,13 @@ export function AnalyticsSection({
 	points: TrendPoint[];
 }) {
 	const data = usePollingJson<AnalyticsData>("/api/analytics", 1_800_000);
-	const [tab, setTab] = useState("");
-	useEffect(() => {
-		try {
-			setTab(localStorage.getItem("tpd:analyticsTab") ?? "");
-		} catch {
-			/* default collapsed */
-		}
-	}, []);
+	const [tab, setTab] = useState(readStoredTab);
 	const choose = (next: string) => {
 		setTab(next);
 		try {
 			localStorage.setItem("tpd:analyticsTab", next);
 		} catch {
-			/* ignore */
+			/* The tab still switches without persistence. */
 		}
 	};
 	const panels: [string, string, ReactNode][] = [
@@ -70,45 +84,23 @@ export function AnalyticsSection({
 					<h2 id="analytics-heading">포트폴리오 분석</h2>
 				</div>
 				<div className="analytics-tabs" role="tablist">
-					{tab !== "" &&
-						panels.map(([key, label]) => (
-							<button
-								key={key}
-								type="button"
-								role="tab"
-								aria-selected={tab === key}
-								className={tab === key ? "on" : ""}
-								onClick={() => choose(key)}
-							>
-								{label}
-							</button>
-						))}
-					<button
-						type="button"
-						className="panel-toggle"
-						aria-expanded={tab !== ""}
-						aria-label="포트폴리오 분석 접기/펼치기"
-						onClick={() => choose(tab === "" ? "contribution" : "")}
-					>
-						<svg
-							aria-hidden="true"
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
+					{panels.map(([key, label]) => (
+						<button
+							key={key}
+							type="button"
+							role="tab"
+							aria-selected={tab === key}
+							className={tab === key ? "on" : ""}
+							onClick={() => choose(key)}
 						>
-							<path d="m6 9 6 6 6-6" />
-						</svg>
-					</button>
+							{label}
+						</button>
+					))}
 				</div>
 			</div>
-			{tab !== "" && (
-				<div className="analytics-grid analytics-single">
-					{panels.find(([k]) => k === tab)?.[2]}
-				</div>
-			)}
+			<div className="analytics-grid analytics-single">
+				{panels.find(([key]) => key === tab)?.[2]}
+			</div>
 		</section>
 	);
 }
