@@ -22,7 +22,10 @@ let container: HTMLDivElement;
 let root: Root | undefined;
 let request: ReturnType<typeof vi.fn>;
 
-beforeEach(() => {
+beforeEach(async () => {
+	// Fake timers can stall the first dynamic import of the expand chunk;
+	// load it first so React.lazy resolves during the tests.
+	await import("../src/components/HoldingExpand");
 	vi.useFakeTimers();
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	localStorage.setItem("tpd:maskAmounts", "false");
