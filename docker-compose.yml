@@ -1,0 +1,44 @@
+# 사용법은 docs/DOCKER.md. 값은 레포 밖의 환경 파일(기본 ~/.config/toss-dashboard.env)에 둡니다.
+services:
+  dashboard:
+    build: .
+    image: toss-dashboard:local
+    container_name: toss-dashboard
+    restart: unless-stopped
+    # 호스트 서비스 계정의 uid:gid (`id -u`, `id -g`). 공유 ~/invest 파일 소유권과 같아야 합니다.
+    user: "${APP_UID:?APP_UID(id -u)를 지정하세요}:${APP_GID:?APP_GID(id -g)를 지정하세요}"
+    # host 네트워크: HOST=<tailscale-ip> 에만 바인드하고(0.0.0.0은 앱이 거부) Host 허용 목록과 :8793 리포트 API 접근이 systemd 때와 똑같이 동작합니다.
+    network_mode: host
+    env_file:
+      - ${TOSS_ENV_FILE:-${HOME}/.config/toss-dashboard.env}
+    environment:
+      NODE_ENV: production
+      PORT: "8790"
+      # 컨테이너 안의 경로(아래 볼륨). 환경 파일의 ~/invest 경로보다 우선합니다.
+      TOSS_ENV_PATH: /data/.toss.env
+      TOSS_TOKEN_PATH: /data/.token.json
+      TOSS_ACCOUNT_PATH: /data/account.json
+      PORTFOLIO_LEDGER_PATH: /data/portfolio.jsonl
+      TARGET_WEIGHTS_PATH: /data/targets.json
+      INVEST_API_TOKEN_PATH: /data/api_token
+    volumes:
+      # 락 파일 생성·원자적 교체가 디렉터리에서 일어나므로 파일이 아닌 디렉터리를 마운트합니다.
+      - ${INVEST_DIR:-${HOME}/invest}:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    cpus: 1.0
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://'+(process.env.HOST.includes(':')?'['+process.env.HOST+']':process.env.HOST)+':8790/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
