@@ -237,7 +237,7 @@ function Dashboard() {
 					<PrincipalChart totals={state.totals} points={trend} />
 				</div>
 				<LazyOnView minHeight={240}>
-					<CollapsiblePanels.Provider value={true}>
+					<CollapsiblePanels.Provider value={false}>
 						<AnalyticsSection state={state} points={trend} />
 					</CollapsiblePanels.Provider>
 				</LazyOnView>
