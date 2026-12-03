@@ -181,7 +181,7 @@ export function RealizedPanel() {
 									contentStyle={{
 										background: "var(--surface)",
 										border: "1px solid var(--border)",
-										borderRadius: 12,
+										borderRadius: "var(--radius)",
 									}}
 									itemStyle={{ color: "var(--text)" }}
 									labelStyle={{ color: "var(--muted)" }}
