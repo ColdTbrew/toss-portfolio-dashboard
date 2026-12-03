@@ -31,6 +31,12 @@ function rounded(value: Decimal, places = 0): string {
 	return `${units === 0n ? "" : sign}${places ? `${digits.slice(0, -places)}.${digits.slice(-places)}` : digits}`;
 }
 
+// KRX holidays are not covered: there is no offline source that stays correct.
+export function isWeekend(date: string): boolean {
+	const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+	return day === 0 || day === 6;
+}
+
 export function createSnapshot(raw: RawPortfolio, now = Date.now()) {
 	const { holdings, krw, usd, fx } = raw;
 	if (!holdings || !krw || !usd || !fx)
@@ -123,6 +129,7 @@ export function parseTrend(
 				!Number.isFinite(Date.parse(value.ts))
 			)
 				throw new Error();
+			if (isWeekend(value.date)) continue;
 			const totals = value.totals;
 			const readNumber = (key: string) => {
 				if (
@@ -183,6 +190,7 @@ export function createLedger(options: {
 			if (config.mock || !config.snapshotEnabled) return false;
 			const now = (options.now ?? Date.now)();
 			if (kstIso(now).slice(11, 16) < config.snapshotTimeKst) return false;
+			if (isWeekend(kstIso(now).slice(0, 10))) return false;
 			const snapshot = createSnapshot(raw, now);
 			return withFileLock(`${config.ledgerPath}.lock`, async () => {
 				const existing = await read();
