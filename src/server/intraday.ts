@@ -1,6 +1,6 @@
 import type { IntradayData } from "../lib/types";
 import { type Now, readConfig } from "./config";
-import { createMockRaw, mockIntraday } from "./mock";
+import { createMockRaw, mockExtendedHours, mockIntraday } from "./mock";
 import { getProxy, proxyFailure } from "./proxy";
 import { getTossClient, type TossClient } from "./tossClient";
 
@@ -105,13 +105,23 @@ export function createIntradayService(options: {
 				const previousClose = holding.previousClose ?? holding.lastPrice;
 				const data: IntradayData = {
 					previousClose,
-					points: mockIntraday(
-						holding.symbol,
-						holding.market,
-						previousClose,
-						holding.lastPrice,
-						now(),
-					),
+					points: [
+						...mockIntraday(
+							holding.symbol,
+							holding.market,
+							previousClose,
+							holding.lastPrice,
+							now(),
+						),
+						...(holding.market === "US"
+							? mockExtendedHours(
+									holding.symbol,
+									previousClose,
+									holding.lastPrice,
+									now(),
+								)
+							: []),
+					].sort((a, b) => Date.parse(a.t) - Date.parse(b.t)),
 				};
 				return Response.json(data, { headers: intradayHeaders });
 			}

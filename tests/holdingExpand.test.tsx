@@ -153,3 +153,42 @@ it("refreshes the intraday series while expanded and stops after collapse", asyn
 	await act(async () => vi.advanceTimersByTimeAsync(120_000));
 	expect(intradayCalls()).toHaveLength(2);
 });
+
+it("shows the day change and, for US rows, the pre-market and after-hours prices", async () => {
+	request.mockImplementation(async (url: string) =>
+		Response.json(
+			String(url).includes("FAKEUS")
+				? {
+						previousClose: 90,
+						points: [
+							{ t: "2026-10-29T12:00:00Z", close: 91 },
+							{ t: "2026-10-29T14:00:00Z", close: 95 },
+							{ t: "2026-10-29T20:30:00Z", close: 96 },
+						],
+					}
+				: intradayPayload,
+		),
+	);
+	const state = buildState(rawFixture(), { now: NOW });
+	root = createRoot(container);
+	await render(state);
+	const usIndex = rows().findIndex((row) =>
+		row.textContent?.includes("FAKEUS"),
+	);
+	const krIndex = usIndex === 0 ? 1 : 0;
+	await toggleRow(krIndex);
+	await act(async () => {});
+	const kr = expand()?.textContent ?? "";
+	expect(kr).toContain("당일");
+	expect(kr).not.toContain("프리마켓");
+	expect(kr).not.toContain("애프터마켓");
+	await toggleRow(krIndex);
+	await toggleRow(usIndex);
+	await act(async () => {});
+	const us = expand()?.textContent ?? "";
+	expect(us).toContain("당일");
+	expect(us).toContain("프리마켓");
+	expect(us).toContain("애프터마켓");
+	expect(us).toContain("$91.00");
+	expect(us).toContain("$96.00");
+});

@@ -9,8 +9,9 @@ import {
 	XAxis,
 	YAxis,
 } from "recharts";
-import { formatMoney } from "../lib/format";
+import { formatMoney, formatPercent } from "../lib/format";
 import { chartSeries, dayRange, roundTicks } from "../lib/intradayChart";
+import { usSessions } from "../lib/session";
 import type { HoldingRow, IntradayData } from "../lib/types";
 import { usePollingJson } from "../lib/usePollingJson";
 import { pnlClass } from "./SummaryCards";
@@ -44,10 +45,15 @@ export function HoldingExpand({ row }: { row: HoldingRow }) {
 	const isMobile = useIsMobile();
 	const raw = data?.points ?? [];
 	const points = chartSeries(raw);
-	const range = dayRange(raw);
 	const previousClose =
 		data?.previousClose ??
 		(row.quantity > 0 ? row.lastPrice - row.dailyPl / row.quantity : null);
+	const sessions = row.market === "US" ? usSessions(raw, previousClose) : null;
+	const range = dayRange(sessions?.regular.length ? sessions.regular : raw);
+	const dayRate =
+		previousClose && previousClose > 0
+			? row.lastPrice / previousClose - 1
+			: null;
 	const tone = pnlClass(row.dailyPl);
 	const stroke =
 		tone === "profit"
@@ -86,6 +92,16 @@ export function HoldingExpand({ row }: { row: HoldingRow }) {
 		<div className="holding-expand">
 			<div className="holding-expand-head">
 				<dl className="holding-expand-meta">
+					{dayRate !== null && previousClose !== null && (
+						<div>
+							<dt>당일</dt>
+							<dd className={pnlClass(dayRate)}>
+								{formatPercent(dayRate, true)} (
+								{formatMoney(row.lastPrice - previousClose, row.currency, true)}
+								)
+							</dd>
+						</div>
+					)}
 					{previousClose !== null && (
 						<div>
 							<dt>전일 종가</dt>
@@ -103,6 +119,26 @@ export function HoldingExpand({ row }: { row: HoldingRow }) {
 								<dd>{money(range.low)}</dd>
 							</div>
 						</>
+					)}
+					{sessions?.pre && (
+						<div>
+							<dt>프리마켓</dt>
+							<dd className={pnlClass(sessions.pre.rate ?? 0)}>
+								{money(sessions.pre.price)}
+								{sessions.pre.rate !== null &&
+									` (${formatPercent(sessions.pre.rate, true)})`}
+							</dd>
+						</div>
+					)}
+					{sessions?.after && (
+						<div>
+							<dt>애프터마켓</dt>
+							<dd className={pnlClass(sessions.after.rate ?? 0)}>
+								{money(sessions.after.price)}
+								{sessions.after.rate !== null &&
+									` (${formatPercent(sessions.after.rate, true)})`}
+							</dd>
+						</div>
 					)}
 				</dl>
 				<p className="holding-expand-basis">
