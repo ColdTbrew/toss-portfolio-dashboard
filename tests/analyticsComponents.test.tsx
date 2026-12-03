@@ -300,8 +300,12 @@ it("fetches same-origin analytics after mount, polls every 30 minutes and cleans
 			</MaskProvider>,
 		),
 	);
-	// Section starts collapsed: no widget is mounted, but analytics still polls.
-	expect(container.querySelectorAll(".analytics-panel")).toHaveLength(0);
+	// Section starts open on the first tab; analytics still polls.
+	expect(container.querySelectorAll(".analytics-panel")).toHaveLength(1);
+	expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
+	expect(
+		container.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
+	).toBe("수익 기여도");
 	const analyticsCalls = () =>
 		request.mock.calls.filter(([url]) => url === "/api/analytics");
 	expect(analyticsCalls()).toEqual([
@@ -310,18 +314,6 @@ it("fetches same-origin analytics after mount, polls every 30 minutes and cleans
 	expect(request.mock.calls.every(([url]) => url === "/api/analytics")).toBe(
 		true,
 	);
-	await act(() =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[aria-label="포트폴리오 분석 접기/펼치기"]',
-			)
-			?.click(),
-	);
-	expect(container.querySelectorAll(".analytics-panel")).toHaveLength(1);
-	expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
-	expect(
-		container.querySelector('[role="tab"][aria-selected="true"]')?.textContent,
-	).toBe("수익 기여도");
 	await act(async () => gate.resolve(Response.json(data)));
 	expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(0);
 	await act(() => vi.advanceTimersByTimeAsync(1_799_999));
@@ -332,7 +324,8 @@ it("fetches same-origin analytics after mount, polls every 30 minutes and cleans
 	root = undefined;
 	expect(analyticsCalls()[0][1]?.signal?.aborted).toBe(true);
 });
-it("opens one tab at a time, remembers the choice, and hides widgets when collapsed", async () => {
+it("starts open, switches one tab at a time, and remembers the last tab", async () => {
+	localStorage.setItem("tpd:analyticsTab", "");
 	const request = vi.fn(async (url: string) =>
 		Response.json(
 			url === "/api/targets"
@@ -349,18 +342,12 @@ it("opens one tab at a time, remembers the choice, and hides widgets when collap
 			</MaskProvider>,
 		),
 	);
-	const toggle = () =>
-		container.querySelector<HTMLButtonElement>(
-			'[aria-label="포트폴리오 분석 접기/펼치기"]',
-		);
-	expect(toggle()?.getAttribute("aria-expanded")).toBe("false");
-	expect(container.querySelectorAll('[role="tab"]')).toHaveLength(0);
-	await act(() => toggle()?.click());
-	expect(toggle()?.getAttribute("aria-expanded")).toBe("true");
+	expect(
+		container.querySelector('[aria-label="포트폴리오 분석 접기/펼치기"]'),
+	).toBeNull();
 	expect(container.querySelector(".analytics-panel h2")?.textContent).toBe(
 		"수익 기여도",
 	);
-	expect(localStorage.getItem("tpd:analyticsTab")).toBe("contribution");
 	const tabs = () => [
 		...container.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
 	];
@@ -396,7 +383,4 @@ it("opens one tab at a time, remembers the choice, and hides widgets when collap
 	expect(container.querySelector(".analytics-panel h2")?.textContent).toBe(
 		"리밸런싱",
 	);
-	await act(() => toggle()?.click());
-	expect(container.querySelectorAll(".analytics-panel")).toHaveLength(0);
-	expect(localStorage.getItem("tpd:analyticsTab")).toBe("");
 });
