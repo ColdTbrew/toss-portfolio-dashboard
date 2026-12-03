@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { timeZoneOffsetMinutes } from "../src/lib/compute";
+import { usSessions } from "../src/lib/session";
 import { createIntradayService } from "../src/server/intraday";
 import { mockIntraday } from "../src/server/mock";
 import { createProxy } from "../src/server/proxy";
@@ -297,7 +298,12 @@ describe("createIntradayService", () => {
 		expect(first).toEqual(await (await service.respond(held.symbol)).json());
 		expect(first.previousClose).toBe(held.previousClose);
 		expect(first.points.length).toBeGreaterThanOrEqual(78);
-		expect(first.points.at(-1).close).toBe(held.lastPrice);
+		// The mock US day also carries pre-market and after-hours bars; the
+		// regular session still ends exactly at the last price.
+		const sessions = usSessions(first.points, held.previousClose);
+		expect(sessions.regular.at(-1)?.close).toBe(held.lastPrice);
+		expect(sessions.pre).not.toBeNull();
+		expect(sessions.after).not.toBeNull();
 		expect(getIntraday).not.toHaveBeenCalled();
 	});
 	it("fetches 1m candles for held symbols, caches hits 60s and misses 30s", async () => {

@@ -890,6 +890,24 @@ td small {
   margin: 0;
   font-weight: 600;
 }
+.holding-expand-sessions {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+.holding-expand-sessions > div {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--surface-2, rgba(0, 0, 0, 0.04));
+  border-radius: 8px;
+}
+.holding-expand-sessions span {
+  color: var(--muted);
+}
 .holding-expand-basis {
   margin: 0;
   color: var(--muted);

@@ -484,3 +484,55 @@ export function createMockRealized(now = Date.now()): RealizedData {
 	}
 	return data;
 }
+
+/** Pre-market (04:00-09:29) and after-hours (16:00-19:59) bars for a US day. */
+export function mockExtendedHours(
+	symbol: string,
+	previousClose: number,
+	last: number,
+	now = Date.now(),
+): TimedClose[] {
+	const seed = Array.from(symbol).reduce(
+		(hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0,
+		0,
+	);
+	const offset = timeZoneOffsetMinutes("America/New_York", now);
+	const local = new Date(now + offset * 60_000);
+	const at = (minute: number) =>
+		Date.UTC(
+			local.getUTCFullYear(),
+			local.getUTCMonth(),
+			local.getUTCDate(),
+			Math.floor(minute / 60),
+			minute % 60,
+		) -
+		offset * 60_000;
+	const sign = seed % 2 ? 1 : -1;
+	// Each stretch bows away from its start and settles on `end`, so the
+	// pre-market lands on the first regular bar and the after-hours drifts off.
+	const bars = (
+		from: number,
+		to: number,
+		start: number,
+		end: number,
+		bow: number,
+	) =>
+		Array.from({ length: to - from }, (_, i) => {
+			const fraction = (i + 1) / (to - from);
+			return {
+				t: new Date(at(from + i)).toISOString(),
+				close: Number(
+					(
+						start +
+						(end - start) * fraction +
+						start * bow * Math.sin(Math.PI * fraction) +
+						Math.sin(i / 9 + seed) * start * 0.0007
+					).toFixed(4),
+				),
+			};
+		});
+	return [
+		...bars(4 * 60, 9 * 60 + 30, previousClose, previousClose, sign * 0.006),
+		...bars(16 * 60 + 1, 20 * 60, last, last * (1 - sign * 0.004), 0),
+	];
+}
