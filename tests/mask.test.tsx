@@ -128,70 +128,70 @@ function representations(value: number) {
 }
 
 describe("privacy rendering", () => {
-	it.each([
-		true,
-		false,
-	])("renders principal comparison safely for 0/1/2 points (masked=%s)", (masked) => {
-		const { totals } = privacyFixture();
-		for (const count of [0, 1, 2]) {
-			const html = renderToStaticMarkup(
-				<MaskProvider initialMasked={masked}>
-					<PrincipalChart
-						totals={totals}
-						points={privacyTrend.slice(0, count)}
-					/>
-				</MaskProvider>,
-			);
-			expect(html).toContain("투자 자산 추이");
-			expect(html).toContain(`최근 ${count}일 기록`);
-			expect(html).toContain(
-				formatPercent(
-					(totals.stocksEvalKrw - totals.purchaseKrw) / totals.purchaseKrw,
-					true,
-				),
-			);
-			expect(html).not.toMatch(/NaN|Infinity/);
-			if (count < 2) {
-				expect(html).toContain(
-					count === 0
-						? "아직 일별 기록이 없습니다."
-						: "기록이 2일 이상 쌓이면 추이가 표시됩니다",
+	it.each([true, false])(
+		"renders principal comparison safely for 0/1/2 points (masked=%s)",
+		(masked) => {
+			const { totals } = privacyFixture();
+			for (const count of [0, 1, 2]) {
+				const html = renderToStaticMarkup(
+					<MaskProvider initialMasked={masked}>
+						<PrincipalChart
+							totals={totals}
+							points={privacyTrend.slice(0, count)}
+						/>
+					</MaskProvider>,
 				);
-				expect(html).not.toContain("data-chart=");
-			} else {
-				expect(html).toContain("data-chart=");
-				expect(html).not.toContain("empty-state");
-				for (const point of privacyTrend) {
-					expect(html).toContain(point.date);
+				expect(html).toContain("투자 자산 추이");
+				expect(html).toContain(`최근 ${count}일 기록`);
+				expect(html).toContain(
+					formatPercent(
+						(totals.stocksEvalKrw - totals.purchaseKrw) / totals.purchaseKrw,
+						true,
+					),
+				);
+				expect(html).not.toMatch(/NaN|Infinity/);
+				if (count < 2) {
 					expect(html).toContain(
-						formatPercent(
-							(point.stocksEvalKrw - point.purchaseKrw) / point.purchaseKrw,
-							true,
-						),
+						count === 0
+							? "아직 일별 기록이 없습니다."
+							: "기록이 2일 이상 쌓이면 추이가 표시됩니다",
 					);
-				}
-			}
-			if (masked) {
-				expect(html).toContain("•••••");
-				expect(html).not.toMatch(/[\d,]+(?:만)?원/);
-				for (const value of privateValues())
-					for (const text of representations(value))
-						expect(html, text).not.toContain(text);
-			} else {
-				expect(html).toContain(formatKrw(totals.stocksEvalKrw));
-				expect(html).toContain(
-					formatKrw(totals.stocksEvalKrw - totals.purchaseKrw, true),
-				);
-				if (count === 2) {
+					expect(html).not.toContain("data-chart=");
+				} else {
+					expect(html).toContain("data-chart=");
+					expect(html).not.toContain("empty-state");
 					for (const point of privacyTrend) {
-						expect(html).toContain(formatKrw(point.stocksEvalKrw));
-						expect(html).toContain(formatKrw(point.purchaseKrw));
-						expect(html).toContain(formatKrwManwon(point.stocksEvalKrw));
+						expect(html).toContain(point.date);
+						expect(html).toContain(
+							formatPercent(
+								(point.stocksEvalKrw - point.purchaseKrw) / point.purchaseKrw,
+								true,
+							),
+						);
+					}
+				}
+				if (masked) {
+					expect(html).toContain("•••••");
+					expect(html).not.toMatch(/[\d,]+(?:만)?원/);
+					for (const value of privateValues())
+						for (const text of representations(value))
+							expect(html, text).not.toContain(text);
+				} else {
+					expect(html).toContain(formatKrw(totals.stocksEvalKrw));
+					expect(html).toContain(
+						formatKrw(totals.stocksEvalKrw - totals.purchaseKrw, true),
+					);
+					if (count === 2) {
+						for (const point of privacyTrend) {
+							expect(html).toContain(formatKrw(point.stocksEvalKrw));
+							expect(html).toContain(formatKrw(point.purchaseKrw));
+							expect(html).toContain(formatKrwManwon(point.stocksEvalKrw));
+						}
 					}
 				}
 			}
-		}
-	});
+		},
+	);
 	it("uses live totals for the principal header and ledger values for the tooltip", () => {
 		const totals = { ...privacyFixture().totals, stocksEvalKrw: 79321567 };
 		const html = renderToStaticMarkup(
@@ -230,56 +230,59 @@ describe("privacy rendering", () => {
 	it.each([
 		[0, 0, "neutral", "0.00%"],
 		[1500000, 2000000, "loss", "-25.00%"],
-	])("handles zero or losing principal comparisons", (value, principal, sign, rate) => {
-		const html = renderToStaticMarkup(
-			<MaskProvider>
-				<PrincipalChart
-					totals={{
-						...privacyFixture().totals,
-						stocksEvalKrw: value,
-						purchaseKrw: principal,
-					}}
-					points={[]}
-				/>
-			</MaskProvider>,
-		);
-		expect(html).toContain(`class="${sign}"`);
-		expect(html).toContain(rate);
-		expect(html).not.toMatch(/NaN|Infinity/);
-	});
-	it.each([
-		true,
-		false,
-	])("handles sparse history safely (masked=%s)", (masked) => {
-		for (const count of [0, 1, 2]) {
-			const points = privacyTrend.slice(0, count);
+	])(
+		"handles zero or losing principal comparisons",
+		(value, principal, sign, rate) => {
 			const html = renderToStaticMarkup(
-				<MaskProvider initialMasked={masked}>
-					<TrendChart points={points} />
+				<MaskProvider>
+					<PrincipalChart
+						totals={{
+							...privacyFixture().totals,
+							stocksEvalKrw: value,
+							purchaseKrw: principal,
+						}}
+						points={[]}
+					/>
 				</MaskProvider>,
 			);
-			const note = "기록이 2일 이상 쌓이면 추이가 표시됩니다";
-			if (count < 2) {
-				expect(html).toContain(note);
-				expect(html).not.toContain("data-chart=");
-			} else {
-				expect(html).not.toContain(note);
-				expect(html).toContain("data-chart=");
+			expect(html).toContain(`class="${sign}"`);
+			expect(html).toContain(rate);
+			expect(html).not.toMatch(/NaN|Infinity/);
+		},
+	);
+	it.each([true, false])(
+		"handles sparse history safely (masked=%s)",
+		(masked) => {
+			for (const count of [0, 1, 2]) {
+				const points = privacyTrend.slice(0, count);
+				const html = renderToStaticMarkup(
+					<MaskProvider initialMasked={masked}>
+						<TrendChart points={points} />
+					</MaskProvider>,
+				);
+				const note = "기록이 2일 이상 쌓이면 추이가 표시됩니다";
+				if (count < 2) {
+					expect(html).toContain(note);
+					expect(html).not.toContain("data-chart=");
+				} else {
+					expect(html).not.toContain(note);
+					expect(html).toContain("data-chart=");
+				}
+				const latest = points.at(-1);
+				if (latest) {
+					expect(html).toContain(formatPercent(latest.returnRate, true));
+				} else {
+					expect(html).toContain("아직 일별 기록이 없습니다.");
+				}
+				if (masked) {
+					expect(html).toMatch(/disabled=""[^>]*>총자산/);
+					for (const value of privateValues())
+						for (const text of representations(value))
+							expect(html, text).not.toContain(text);
+				}
 			}
-			const latest = points.at(-1);
-			if (latest) {
-				expect(html).toContain(formatPercent(latest.returnRate, true));
-			} else {
-				expect(html).toContain("아직 일별 기록이 없습니다.");
-			}
-			if (masked) {
-				expect(html).toMatch(/disabled=""[^>]*>총자산/);
-				for (const value of privateValues())
-					for (const text of representations(value))
-						expect(html, text).not.toContain(text);
-			}
-		}
-	});
+		},
+	);
 	it("SSR is masked by default; no private amounts, quantities or average prices occur anywhere in the markup", () => {
 		const html = dashboard();
 		expect(html).toContain("data-chart=");

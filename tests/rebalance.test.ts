@@ -43,17 +43,15 @@ it("suppresses all calculations on actual missing-FX partial totals, including a
 	);
 });
 
-it.each([
-	"0",
-	"-1",
-	"NaN",
-	"Infinity",
-])("suppresses calculations with unusable FX %s", (midRate) => {
-	const raw = rawFixture();
-	if (!raw.fx) throw new Error();
-	raw.fx.midRate = midRate;
-	expectUnavailable(buildState(raw));
-});
+it.each(["0", "-1", "NaN", "Infinity"])(
+	"suppresses calculations with unusable FX %s",
+	(midRate) => {
+		const raw = rawFixture();
+		if (!raw.fx) throw new Error();
+		raw.fx.midRate = midRate;
+		expectUnavailable(buildState(raw));
+	},
+);
 
 it("requires FX for USD cash alone, while allowing KRW-only portfolios without FX", () => {
 	const raw = rawFixture();
@@ -81,15 +79,14 @@ it("requires FX for USD cash alone, while allowing KRW-only portfolios without F
 	expect(result.netCashNeededKrw).toBeCloseTo(-5000);
 });
 
-it.each([
-	"holdings",
-	"krw",
-	"usd",
-] as const)("suppresses calculations when %s data has never loaded", (part) => {
-	const raw = rawFixture();
-	raw[part] = null;
-	expectUnavailable(buildState(raw));
-});
+it.each(["holdings", "krw", "usd"] as const)(
+	"suppresses calculations when %s data has never loaded",
+	(part) => {
+		const raw = rawFixture();
+		raw[part] = null;
+		expectUnavailable(buildState(raw));
+	},
+);
 
 it("restores calculations with valid FX and keeps cached valuations usable despite refresh errors", () => {
 	const raw = rawFixture();

@@ -16,26 +16,25 @@ function point(date: string, overrides: Partial<TrendPoint> = {}): TrendPoint {
 }
 
 describe("principalSeries", () => {
-	it.each([
-		7, 30, 90, 365,
-	])("includes both ends of the %i-day window anchored to the latest recorded date", (periodDays) => {
-		const end = Date.parse("2024-03-12T00:00:00Z");
-		const date = (daysAgo: number) =>
-			new Date(end - daysAgo * 86_400_000).toISOString().slice(0, 10);
-		const points = [
-			point(date(0)),
-			point(date(periodDays)),
-			point(date(periodDays - 1)),
-			point(date(1)),
-		];
-		const original = structuredClone(points);
-		expect(principalSeries(points, periodDays).map((row) => row.date)).toEqual([
-			date(periodDays - 1),
-			date(1),
-			date(0),
-		]);
-		expect(points).toEqual(original);
-	});
+	it.each([7, 30, 90, 365])(
+		"includes both ends of the %i-day window anchored to the latest recorded date",
+		(periodDays) => {
+			const end = Date.parse("2024-03-12T00:00:00Z");
+			const date = (daysAgo: number) =>
+				new Date(end - daysAgo * 86_400_000).toISOString().slice(0, 10);
+			const points = [
+				point(date(0)),
+				point(date(periodDays)),
+				point(date(periodDays - 1)),
+				point(date(1)),
+			];
+			const original = structuredClone(points);
+			expect(
+				principalSeries(points, periodDays).map((row) => row.date),
+			).toEqual([date(periodDays - 1), date(1), date(0)]);
+			expect(points).toEqual(original);
+		},
+	);
 	it.each([0, 1, 2])("maps %i points without inventing history", (count) => {
 		const points = [point("2026-10-28"), point("2026-10-29")].slice(0, count);
 		expect(principalSeries(points, 30)).toEqual(

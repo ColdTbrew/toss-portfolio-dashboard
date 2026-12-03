@@ -115,26 +115,26 @@ describe("realtime lifecycle without sockets", () => {
 		expect(tokens.getToken).toHaveBeenCalledTimes(1);
 		expect(FakeSocket.instances).toHaveLength(1);
 	});
-	it.each([
-		false,
-		true,
-	])("drains pending token acquisition without opening a socket (failure=%s)", async (fail) => {
-		const token = deferred<string>();
-		await setup({ tokens: { getToken: () => token.promise } });
-		const completed = vi.fn();
-		const stopped = realtime.stop();
-		void stopped.then(completed);
-		await Promise.resolve();
-		expect(completed).not.toHaveBeenCalled();
-		if (fail) token.reject(new Error("FAKE token write failure"));
-		else token.resolve("FAKE_FINISHED_TOKEN");
-		await stopped;
-		expect(completed).toHaveBeenCalledTimes(1);
-		await vi.advanceTimersByTimeAsync(600_000);
-		expect(FakeSocket.instances).toHaveLength(0);
-		expect(realtime.getState()).toBe("stopped");
-		expect(vi.getTimerCount()).toBe(0);
-	});
+	it.each([false, true])(
+		"drains pending token acquisition without opening a socket (failure=%s)",
+		async (fail) => {
+			const token = deferred<string>();
+			await setup({ tokens: { getToken: () => token.promise } });
+			const completed = vi.fn();
+			const stopped = realtime.stop();
+			void stopped.then(completed);
+			await Promise.resolve();
+			expect(completed).not.toHaveBeenCalled();
+			if (fail) token.reject(new Error("FAKE token write failure"));
+			else token.resolve("FAKE_FINISHED_TOKEN");
+			await stopped;
+			expect(completed).toHaveBeenCalledTimes(1);
+			await vi.advanceTimersByTimeAsync(600_000);
+			expect(FakeSocket.instances).toHaveLength(0);
+			expect(realtime.getState()).toBe("stopped");
+			expect(vi.getTimerCount()).toBe(0);
+		},
+	);
 	it("clears the idle close watchdog during shutdown", async () => {
 		await setup();
 		const socket = FakeSocket.instances[0];

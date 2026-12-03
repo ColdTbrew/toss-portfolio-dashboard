@@ -154,37 +154,34 @@ it("produces deterministic mock series without candles or network, ending at the
 	expect(getCandles).not.toHaveBeenCalled();
 });
 
-it.each([
-	404,
-	500,
-	"transport",
-	"json",
-	"redirect",
-])("proxy sparkline fallback is empty on %s", async (failure) => {
-	const request = vi.fn<typeof fetch>(async () => {
-		if (failure === "transport") throw new Error("FAKE_PRIVATE_DETAIL");
-		if (failure === "json")
-			return new Response("bad", {
-				headers: { "Content-Type": "application/json" },
+it.each([404, 500, "transport", "json", "redirect"])(
+	"proxy sparkline fallback is empty on %s",
+	async (failure) => {
+		const request = vi.fn<typeof fetch>(async () => {
+			if (failure === "transport") throw new Error("FAKE_PRIVATE_DETAIL");
+			if (failure === "json")
+				return new Response("bad", {
+					headers: { "Content-Type": "application/json" },
+				});
+			return new Response(null, {
+				status: failure === "redirect" ? 302 : Number(failure),
 			});
-		return new Response(null, {
-			status: failure === "redirect" ? 302 : Number(failure),
 		});
-	});
-	const proxy = createProxy({
-		upstream: new URL("https://upstream.invalid"),
-		fetch: request,
-	});
-	expect(await proxy.getSparklines()).toEqual({});
-	expect(String(request.mock.calls[0][0])).toBe(
-		"https://upstream.invalid/api/sparklines",
-	);
-	expect(request.mock.calls[0][1]).toMatchObject({
-		method: "GET",
-		redirect: "error",
-		credentials: "omit",
-	});
-});
+		const proxy = createProxy({
+			upstream: new URL("https://upstream.invalid"),
+			fetch: request,
+		});
+		expect(await proxy.getSparklines()).toEqual({});
+		expect(String(request.mock.calls[0][0])).toBe(
+			"https://upstream.invalid/api/sparklines",
+		);
+		expect(request.mock.calls[0][1]).toMatchObject({
+			method: "GET",
+			redirect: "error",
+			credentials: "omit",
+		});
+	},
+);
 
 it("bounds proxy sparkline requests to ten seconds", async () => {
 	vi.useFakeTimers();

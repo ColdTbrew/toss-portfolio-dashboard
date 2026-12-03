@@ -164,19 +164,22 @@ describe("read-only REST client", () => {
 	it.each([
 		["2", 2000],
 		[undefined, 1500],
-	])("honors Retry-After %s and bounds 429 retries", async (header, expected) => {
-		const { client, request, sleep } = setup();
-		request.mockImplementation(async () =>
-			json(
-				{ error: { code: "rate-limit-exceeded" } },
-				429,
-				header ? { "Retry-After": header } : undefined,
-			),
-		);
-		await expect(client.getExchangeRate()).rejects.toThrow("HTTP 429");
-		expect(sleep).toHaveBeenCalledExactlyOnceWith(expected);
-		expect(request).toHaveBeenCalledTimes(2);
-	});
+	])(
+		"honors Retry-After %s and bounds 429 retries",
+		async (header, expected) => {
+			const { client, request, sleep } = setup();
+			request.mockImplementation(async () =>
+				json(
+					{ error: { code: "rate-limit-exceeded" } },
+					429,
+					header ? { "Retry-After": header } : undefined,
+				),
+			);
+			await expect(client.getExchangeRate()).rejects.toThrow("HTTP 429");
+			expect(sleep).toHaveBeenCalledExactlyOnceWith(expected);
+			expect(request).toHaveBeenCalledTimes(2);
+		},
+	);
 	it("aborts timed out requests with a fixed, safe transport error", async () => {
 		const { tokens, request } = setup();
 		request.mockImplementation(

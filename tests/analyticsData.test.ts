@@ -199,42 +199,39 @@ it("mock series and 90-day snapshots are deterministic, weekday-only candles end
 	expect(createMockTrend(NOW)).toHaveLength(90);
 	expect(request).not.toHaveBeenCalled();
 });
-it.each([
-	404,
-	500,
-	"json",
-	"transport",
-	"shape",
-])("analytics proxy fallback remains valid on %s", async (failure) => {
-	const request = vi.fn<typeof fetch>(async () => {
-		if (failure === "transport") throw new Error("FAKE_PRIVATE_DETAIL");
-		if (failure === "json")
-			return new Response("bad", {
-				headers: { "Content-Type": "application/json" },
-			});
-		if (failure === "shape") return Response.json({});
-		return new Response(null, { status: Number(failure) });
-	});
-	const proxy = createProxy({
-		upstream: new URL("https://upstream.invalid"),
-		fetch: request,
-		now: () => NOW,
-	});
-	expect(await proxy.getAnalytics()).toEqual({
-		fetchedAt: new Date(NOW).toISOString(),
-		candles: {},
-		benchmarks: {},
-		usdkrw: [],
-	});
-	expect(String(request.mock.calls[0][0])).toBe(
-		"https://upstream.invalid/api/analytics",
-	);
-	expect(request.mock.calls[0][1]).toMatchObject({
-		method: "GET",
-		redirect: "error",
-		credentials: "omit",
-	});
-});
+it.each([404, 500, "json", "transport", "shape"])(
+	"analytics proxy fallback remains valid on %s",
+	async (failure) => {
+		const request = vi.fn<typeof fetch>(async () => {
+			if (failure === "transport") throw new Error("FAKE_PRIVATE_DETAIL");
+			if (failure === "json")
+				return new Response("bad", {
+					headers: { "Content-Type": "application/json" },
+				});
+			if (failure === "shape") return Response.json({});
+			return new Response(null, { status: Number(failure) });
+		});
+		const proxy = createProxy({
+			upstream: new URL("https://upstream.invalid"),
+			fetch: request,
+			now: () => NOW,
+		});
+		expect(await proxy.getAnalytics()).toEqual({
+			fetchedAt: new Date(NOW).toISOString(),
+			candles: {},
+			benchmarks: {},
+			usdkrw: [],
+		});
+		expect(String(request.mock.calls[0][0])).toBe(
+			"https://upstream.invalid/api/analytics",
+		);
+		expect(request.mock.calls[0][1]).toMatchObject({
+			method: "GET",
+			redirect: "error",
+			credentials: "omit",
+		});
+	},
+);
 it("times out analytics proxy after ten seconds", async () => {
 	vi.useFakeTimers();
 	const request = vi.fn<typeof fetch>(

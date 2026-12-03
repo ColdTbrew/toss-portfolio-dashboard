@@ -122,14 +122,17 @@ it.each([
 	{ Origin: "https://dashboard.invalid:444" },
 	{ Origin: "https://dashboard.invalid", Host: "different.invalid" },
 	{ "Sec-Fetch-Site": "same-origin", Origin: "https://other.invalid" },
-])("rejects cross-site writes before touching files case %#", async (headers) => {
-	const response = await PUT({
-		request: request(undefined, headers),
-	});
-	expect(response.status).toBe(403);
-	expect(await response.json()).toEqual({ error: targetMessages.origin });
-	expect(await readdir(directory)).toEqual([]);
-});
+])(
+	"rejects cross-site writes before touching files case %#",
+	async (headers) => {
+		const response = await PUT({
+			request: request(undefined, headers),
+		});
+		expect(response.status).toBe(403);
+		expect(await response.json()).toEqual({ error: targetMessages.origin });
+		expect(await readdir(directory)).toEqual([]);
+	},
+);
 
 it.each([
 	"text/plain",
@@ -274,33 +277,30 @@ it("forwards proxy GET only, forces editable false and rejects PUT without forwa
 	expect(await readdir(directory)).toEqual([]);
 });
 
-it.each([
-	"404",
-	"500",
-	"network",
-	"invalid",
-	"wrong-type",
-])("returns empty read-only proxy data on failure case %s", async (kind) => {
-	vi.stubEnv("UPSTREAM_URL", "https://upstream.invalid");
-	vi.stubGlobal(
-		"fetch",
-		vi.fn(async () => {
-			if (kind === "network") throw new Error("FAKE_UPSTREAM_DETAIL");
-			if (kind === "invalid")
-				return Response.json({ targets: { FAKE: 101 }, updatedAt: null });
-			if (kind === "wrong-type") return new Response("FAKE_HTML");
-			return new Response(null, { status: Number(kind) });
-		}),
-	);
-	const response = await GET();
-	expect(response.status).toBe(200);
-	expect(response.headers.get("Cache-Control")).toBe("no-store");
-	expect(await response.json()).toEqual({
-		targets: {},
-		updatedAt: null,
-		editable: false,
-	});
-});
+it.each(["404", "500", "network", "invalid", "wrong-type"])(
+	"returns empty read-only proxy data on failure case %s",
+	async (kind) => {
+		vi.stubEnv("UPSTREAM_URL", "https://upstream.invalid");
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => {
+				if (kind === "network") throw new Error("FAKE_UPSTREAM_DETAIL");
+				if (kind === "invalid")
+					return Response.json({ targets: { FAKE: 101 }, updatedAt: null });
+				if (kind === "wrong-type") return new Response("FAKE_HTML");
+				return new Response(null, { status: Number(kind) });
+			}),
+		);
+		const response = await GET();
+		expect(response.status).toBe(200);
+		expect(response.headers.get("Cache-Control")).toBe("no-store");
+		expect(await response.json()).toEqual({
+			targets: {},
+			updatedAt: null,
+			editable: false,
+		});
+	},
+);
 
 it("bounds target proxy fetches to 10 seconds", async () => {
 	vi.useFakeTimers();

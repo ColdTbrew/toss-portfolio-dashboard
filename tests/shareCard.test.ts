@@ -95,33 +95,33 @@ describe("share cards", () => {
 		).toBeCloseTo(1);
 		expect(JSON.stringify(state)).toBe(before);
 	});
-	it.each([
-		"dark",
-		"light",
-	] as const)("renders a 1080×1350 % card without any private fillText values (%s)", (theme) => {
-		const state = privacyFixture();
-		const { ctx, texts } = fakeCanvas();
-		drawShareCard(ctx, buildShareCardModel(state, { now: NOW }), theme);
-		expect(ctx.canvas).toEqual({ width: 1080, height: 1350 });
-		expect(texts.join(" ")).toContain("%");
-		for (const value of privateValues(state)) {
-			expect(texts.join(" ")).not.toContain(String(value));
-			expect(texts.join(" ")).not.toContain(formatKrw(value));
-		}
-		expect(texts).toContain("toss-portfolio-dashboard");
-		const visible = fakeCanvas();
-		drawShareCard(
-			visible.ctx,
-			buildShareCardModel(state, { includeAmounts: true, now: NOW }),
-			theme,
-		);
-		expect(visible.texts.join(" ")).toContain(
-			formatKrw(state.totals.totalAssetsKrw),
-		);
-		expect(visible.texts.join(" ")).toContain(
-			formatKrw(state.totals.profitLossKrw, true),
-		);
-	});
+	it.each(["dark", "light"] as const)(
+		"renders a 1080×1350 % card without any private fillText values (%s)",
+		(theme) => {
+			const state = privacyFixture();
+			const { ctx, texts } = fakeCanvas();
+			drawShareCard(ctx, buildShareCardModel(state, { now: NOW }), theme);
+			expect(ctx.canvas).toEqual({ width: 1080, height: 1350 });
+			expect(texts.join(" ")).toContain("%");
+			for (const value of privateValues(state)) {
+				expect(texts.join(" ")).not.toContain(String(value));
+				expect(texts.join(" ")).not.toContain(formatKrw(value));
+			}
+			expect(texts).toContain("toss-portfolio-dashboard");
+			const visible = fakeCanvas();
+			drawShareCard(
+				visible.ctx,
+				buildShareCardModel(state, { includeAmounts: true, now: NOW }),
+				theme,
+			);
+			expect(visible.texts.join(" ")).toContain(
+				formatKrw(state.totals.totalAssetsKrw),
+			);
+			expect(visible.texts.join(" ")).toContain(
+				formatKrw(state.totals.profitLossKrw, true),
+			);
+		},
+	);
 	it("uses the Korean date across UTC midnight and handles an empty portfolio", () => {
 		const state = privacyFixture();
 		state.holdings = [];
