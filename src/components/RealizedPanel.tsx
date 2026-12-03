@@ -29,9 +29,9 @@ const tone = (value: number) =>
 	value > 0 ? "profit" : value < 0 ? "loss" : "neutral";
 
 export function RealizedPanel() {
-	const { masked } = useMask();
+	const { masked: wantMasked } = useMask();
 	const data = usePollingJson<RealizedData | MaskedRealizedData | null>(
-		masked ? "/api/realized?masked=1" : "/api/realized",
+		wantMasked ? "/api/realized?masked=1" : "/api/realized",
 		5 * 60_000,
 		undefined,
 		{ clearOnError: true },
@@ -42,7 +42,10 @@ export function RealizedPanel() {
 		if (next !== period) setExpanded(false);
 		setPeriod(next);
 	};
-	if (!data || (!masked && data.masked)) return null;
+	if (!data) return null;
+	// Unmasking keeps rendering the already-fetched rate-only payload (amounts
+	// stay hidden) until the full payload arrives, instead of dropping the panel.
+	const masked = wantMasked || data.masked === true;
 	const total = data.totals[period];
 	const rows = [...data.bySymbol[period]].sort((a, b) =>
 		masked

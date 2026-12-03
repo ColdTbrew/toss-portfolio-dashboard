@@ -100,6 +100,9 @@ p {
 a {
   color: inherit;
 }
+html[data-mask-pending] .amount {
+  visibility: hidden;
+}
 .amount,
 table,
 .trend-value,

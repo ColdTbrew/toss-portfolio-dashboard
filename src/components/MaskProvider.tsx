@@ -1,5 +1,14 @@
 import type { ReactNode } from "react";
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+	createContext,
+	useContext,
+	useEffect,
+	useLayoutEffect,
+	useState,
+} from "react";
+
+const useIsomorphicLayoutEffect =
+	typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const MaskContext = createContext({ masked: true, toggle: () => {} });
 
@@ -11,12 +20,15 @@ export function MaskProvider({
 	initialMasked?: boolean;
 }) {
 	const [masked, setMasked] = useState(initialMasked);
-	useEffect(() => {
+	useIsomorphicLayoutEffect(() => {
 		try {
-			setMasked(localStorage.getItem("tpd:maskAmounts") === "true");
+			// Only an explicit stored choice overrides the private default.
+			const stored = localStorage.getItem("tpd:maskAmounts");
+			if (stored === "true" || stored === "false") setMasked(stored === "true");
 		} catch {
 			/* Keep the private default when storage is unavailable. */
 		}
+		document.documentElement.removeAttribute("data-mask-pending");
 	}, []);
 	function toggle() {
 		const next = !masked;
