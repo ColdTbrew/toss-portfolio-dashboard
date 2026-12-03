@@ -11,7 +11,7 @@ import {
 } from "recharts";
 import { formatMoney, formatPercent } from "../lib/format";
 import { chartSeries, dayRange, roundTicks } from "../lib/intradayChart";
-import { usSessions } from "../lib/session";
+import { type SessionPrice, usSessions } from "../lib/session";
 import type { HoldingRow, IntradayData } from "../lib/types";
 import { usePollingJson } from "../lib/usePollingJson";
 import { pnlClass } from "./SummaryCards";
@@ -120,32 +120,31 @@ export function HoldingExpand({ row }: { row: HoldingRow }) {
 							</div>
 						</>
 					)}
-					{sessions?.pre && (
-						<div>
-							<dt>프리마켓</dt>
-							<dd className={pnlClass(sessions.pre.rate ?? 0)}>
-								{money(sessions.pre.price)}
-								{sessions.pre.rate !== null &&
-									` (${formatPercent(sessions.pre.rate, true)})`}
-							</dd>
-						</div>
-					)}
-					{sessions?.after && (
-						<div>
-							<dt>애프터마켓</dt>
-							<dd className={pnlClass(sessions.after.rate ?? 0)}>
-								{money(sessions.after.price)}
-								{sessions.after.rate !== null &&
-									` (${formatPercent(sessions.after.rate, true)})`}
-							</dd>
-						</div>
-					)}
 				</dl>
 				<p className="holding-expand-basis">
 					{raw.length > points.length ? "5분 단위" : "1분 단위"} ·{" "}
 					{row.market === "KR" ? "한국" : "뉴욕"} 시각
 				</p>
 			</div>
+			{sessions && (sessions.pre || sessions.after) && (
+				<div className="holding-expand-sessions">
+					{[
+						["프리마켓", sessions.pre],
+						["애프터마켓", sessions.after],
+					].map(([label, price]) =>
+						price ? (
+							<div key={String(label)}>
+								<span>{String(label)}</span>
+								<strong className={pnlClass((price as SessionPrice).rate ?? 0)}>
+									{money((price as SessionPrice).price)}
+									{(price as SessionPrice).rate !== null &&
+										` (${formatPercent((price as SessionPrice).rate ?? 0, true)})`}
+								</strong>
+							</div>
+						) : null,
+					)}
+				</div>
+			)}
 			{points.length >= 2 ? (
 				<div className="chart-frame holding-expand-chart">
 					<ResponsiveContainer width="100%" height="100%">
