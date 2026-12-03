@@ -83,6 +83,9 @@ it("expands the row inline on click and Enter, fetching that symbol's intraday",
 	const row = await toggleRow(0, "click");
 	expect(row?.getAttribute("aria-expanded")).toBe("true");
 	expect(expand()?.querySelector(".holding-expand-chart")).toBeTruthy();
+	// The expand chunk is code-split; let the lazy import resolve.
+	await vi.dynamicImportSettled();
+	await act(async () => {});
 	expect(intradayCalls().map(([url]) => String(url))).toEqual([
 		"/api/intraday?symbol=FAKEUS",
 	]);

@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { lazy, useEffect, useState } from "react";
 import { AllocationChart } from "../components/AllocationChart";
-import { AnalyticsSection } from "../components/AnalyticsSection";
+import { CollapsiblePanels } from "../components/AnalyticsPanel";
 import { HoldingsTable } from "../components/HoldingsTable";
+import { LazyOnView } from "../components/LazyOnView";
 import { LiveBadge, type LiveStatus } from "../components/LiveBadge";
 import { MarketStrip } from "../components/MarketStrip";
 import { useMask } from "../components/MaskProvider";
 import { PnlBarChart } from "../components/PnlBarChart";
 import { PrincipalChart } from "../components/PrincipalChart";
-import { RealizedPanel } from "../components/RealizedPanel";
 import { ShareModal } from "../components/ShareModal";
 import { SummaryCards } from "../components/SummaryCards";
 import { ThemeToggle } from "../components/ThemeToggle";
@@ -21,6 +21,17 @@ import type {
 	Tick,
 	TrendPoint,
 } from "../lib/types";
+
+const AnalyticsSection = lazy(() =>
+	import("../components/AnalyticsSection").then((m) => ({
+		default: m.AnalyticsSection,
+	})),
+);
+const RealizedPanel = lazy(() =>
+	import("../components/RealizedPanel").then((m) => ({
+		default: m.RealizedPanel,
+	})),
+);
 
 const loadInitial = createIsomorphicFn()
 	.server(async () => {
@@ -218,12 +229,18 @@ function Dashboard() {
 						<PnlBarChart state={state} />
 					</div>
 				</div>
-				<RealizedPanel />
+				<LazyOnView minHeight={0}>
+					<RealizedPanel />
+				</LazyOnView>
 				<div className="charts-grid">
 					<TrendChart points={trend} />
 					<PrincipalChart totals={state.totals} points={trend} />
 				</div>
-				<AnalyticsSection state={state} points={trend} />
+				<LazyOnView minHeight={240}>
+					<CollapsiblePanels.Provider value={true}>
+						<AnalyticsSection state={state} points={trend} />
+					</CollapsiblePanels.Provider>
+				</LazyOnView>
 				<footer className="site-footer">
 					<span>
 						내 포트폴리오 <span className="footer-dot">·</span> 조회 전용
