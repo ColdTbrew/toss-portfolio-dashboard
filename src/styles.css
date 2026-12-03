@@ -410,7 +410,7 @@ h1 {
 .charts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  align-items: stretch;
   gap: var(--gap);
   margin-bottom: var(--gap);
 }
@@ -1285,7 +1285,7 @@ td small {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--gap);
-  align-items: start;
+  align-items: stretch;
   min-width: 0;
 }
 .overview-grid {
@@ -1418,10 +1418,42 @@ td small {
   .overview-charts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .overview-charts > .panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+  .overview-charts .allocation-content,
+  .overview-charts .bar-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .overview-charts .bar-wrap {
+    height: auto;
+  }
 }
 @media (min-width: 1280px) {
   .overview-grid {
     grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  }
+  /* Right-column cards fill the holdings card's height; the bar chart scrolls. */
+  .overview-charts {
+    display: flex;
+    flex-direction: column;
+  }
+  .overview-charts > .panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .overview-charts .pnl-panel {
+    flex: 1 1 auto;
+  }
+  .overview-charts .bar-wrap {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
   }
   .holdings-panel table {
     min-width: 0;
@@ -1483,6 +1515,19 @@ td small {
   }
   .read-only {
     display: none;
+  }
+}
+@media (min-width: 901px) {
+  .charts-grid > .panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+  .charts-grid .chart-frame {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: var(--chart-height);
   }
 }
 @media (max-width: 900px) {
