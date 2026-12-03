@@ -9,6 +9,12 @@ import {
 	YAxis,
 } from "recharts";
 import { formatPercent } from "../lib/format";
+import {
+	rebaseReturnRates,
+	sliceTrend,
+	TREND_PERIODS,
+	type TrendPeriodId,
+} from "../lib/trendPeriod";
 import type { TrendPoint } from "../lib/types";
 import { formatAmount } from "./Amount";
 import { useMask } from "./MaskProvider";
@@ -17,8 +23,14 @@ import { pnlClass } from "./SummaryCards";
 export function TrendChart({ points }: { points: TrendPoint[] }) {
 	const { masked } = useMask();
 	const [selection, setSelection] = useState<"rate" | "assets">("rate");
+	const [period, setPeriod] = useState<TrendPeriodId>("all");
 	const mode = masked ? "rate" : selection;
-	const data = points.map((point) => ({
+	const periodDays =
+		TREND_PERIODS.find((item) => item.id === period)?.days ?? null;
+	const sliced = sliceTrend(points, periodDays);
+	const series =
+		mode === "rate" && periodDays !== null ? rebaseReturnRates(sliced) : sliced;
+	const data = series.map((point) => ({
 		date: point.date,
 		value: mode === "rate" ? point.returnRate : point.totalAssetsKrw,
 	}));
@@ -61,11 +73,23 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
 					</button>
 				</fieldset>
 			</div>
+			<fieldset className="segmented trend-periods" aria-label="추이 기간">
+				{TREND_PERIODS.map((item) => (
+					<button
+						key={item.id}
+						type="button"
+						aria-pressed={period === item.id}
+						onClick={() => setPeriod(item.id)}
+					>
+						{item.label}
+					</button>
+				))}
+			</fieldset>
 			{data.length >= 2 ? (
 				<div className="chart-frame">
 					<ResponsiveContainer width="100%" height="100%">
 						<LineChart
-							key={mode}
+							key={`${mode}-${period}`}
 							data={data}
 							margin={{ top: 16, right: 16, left: 18, bottom: 4 }}
 							accessibilityLayer
