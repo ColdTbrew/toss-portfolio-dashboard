@@ -179,4 +179,29 @@ describe("ledger", () => {
 			(await readFile(config.ledgerPath, "utf8")).startsWith(`${old}\n{`),
 		).toBe(true);
 	});
+	it("does not record weekend snapshots", async () => {
+		const config = fixtureConfig(directory);
+		const saturday = Date.parse("2026-10-31T16:10:00+09:00");
+		const ledger = createLedger({ config, now: () => saturday });
+		expect(await ledger.appendSnapshot(rawFixture())).toBe(false);
+		expect(await ledger.readTrend()).toEqual([]);
+	});
+	it("ignores existing weekend rows and keeps one point per date when reading", () => {
+		const row = (date: string, ts: string) =>
+			JSON.stringify({ ...ledgerFixture, date, ts });
+		const points = parseTrend(
+			[
+				row("2026-10-30", "2026-10-30T07:00:00+09:00"),
+				row("2026-10-30", "2026-10-30T16:10:00+09:00"),
+				row("2026-10-31", "2026-10-31T16:10:00+09:00"),
+				row("2026-11-01", "2026-11-01T16:10:00+09:00"),
+				row("2026-11-02", "2026-11-02T16:10:00+09:00"),
+			].join("\n"),
+		);
+		expect(points.map((point) => point.date)).toEqual([
+			"2026-10-30",
+			"2026-11-02",
+		]);
+		expect(points[0].ts).toBe("2026-10-30T16:10:00+09:00");
+	});
 });
